@@ -161,12 +161,12 @@ function computeNextLabels(currentLabels, labelsToAdd, labelsToRemove) {
   return [...new Set([...currentLabels.filter((label) => !remove.has(label)), ...labelsToAdd])];
 }
 
-function isPlanOrBuildFlow(desiredByKey) {
-  return desiredByKey.flow === 'flow::plan' || desiredByKey.flow === 'flow::build';
+function isBuildFlow(desiredByKey) {
+  return desiredByKey.flow === 'flow::build';
 }
 
 function validateFlowSizeGate(currentLabels, desiredByKey, clearKeys = [], context = {}) {
-  if (!isPlanOrBuildFlow(desiredByKey)) {
+  if (!isBuildFlow(desiredByKey)) {
     return undefined;
   }
   const { labelsToAdd, labelsToRemove } = computeLabelChanges(currentLabels, desiredByKey, clearKeys);
@@ -240,7 +240,7 @@ async function applyIssueBody(target, issue, desiredByKey, options) {
 async function applyIssueMilestone(target, provider, repo, options, issue = {}, desiredByKey = {}) {
   const config = resolveMilestoneConfig(options);
   if (options.milestone === undefined) {
-    if (!config.enabled || milestoneTitle(issue) || !isPlanOrBuildFlow(desiredByKey)) {
+    if (!config.enabled || milestoneTitle(issue) || !isBuildFlow(desiredByKey)) {
       return { changed: false };
     }
     const candidates = await listMilestoneCandidates(provider, repo, options);
@@ -301,7 +301,7 @@ module.exports = {
   computeLabelChanges,
   computeNextLabels,
   applyIssueMilestone,
-  isPlanOrBuildFlow,
+  isBuildFlow,
   readNormalizedBody,
   shouldSkipIssueBodyUpdate,
   main,

@@ -1,11 +1,11 @@
 # issue-flow issues
 
-Issue plans live here.
+Issue working data lives here.
 
 Default layout:
 
 ```text
-.issue-flow/issues/<issue-number>-<issue-title>/plan/*.md
+.issue-flow/issues/<issue-number>-<issue-title>/
 ```
 
-The `plan` action writes or updates plan files under this directory. The `build` action reads every matching plan file before editing code.
+The `build` action reads the issue body before editing code.

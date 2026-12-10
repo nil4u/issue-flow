@@ -221,7 +221,7 @@ function applyIssueTransition(provider, repo, issueNumber, transition, options) 
   if (transition.flow) {
     args.push('--flow', transition.flow);
   }
-  if (options.dryRun && (transition.flow === 'flow::plan' || transition.flow === 'flow::build')) {
+  if (options.dryRun && transition.flow === 'flow::build') {
     args.push('--size', 'size::M');
   }
   if (transition.status) {

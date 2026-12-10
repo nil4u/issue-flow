@@ -41,7 +41,6 @@ Issue 生命周期状态。
 | Label | 语义 | 可自动化？ |
 |-------|------|-----------|
 | `flow::triage` | 等待分类/规范化 | 是 |
-| `flow::plan` | 等待方案规划 | 是 |
 | `flow::build` | 等待实现 | 是 |
 | `flow::clarify` | 等待人工补充信息 | 否（gate） |
 | `flow::approve` | 等待人工审批 | 否（gate） |
@@ -52,17 +51,16 @@ Issue 级别的自动化策略：**允许自动化推进到的上限**。与 `fl
 
 | Label | 语义 |
 |-------|------|
-| `automation::off` | 显式关闭该 issue 的 intake 默认补标与自动 triage/plan/build |
-| `automation::plan` | 自动推进到 plan 为止，build 需人工触发 |
-| `automation::build` | 自动推进到 build；Markdown Plan PR/MR 合并或 Visual Plan 审批合并后续推 |
+| `automation::off` | 显式关闭该 issue 的 intake 默认补标与自动 triage/build |
+| `automation::build` | 自动推进到 build |
 
-自动化级别排序：`off` < `triage` < `plan` < `build`
+自动化级别排序：`off` < `triage` < `build`
 
 有效级别 = issue 上的 `automation::` label；如果 issue 没有 `automation::` label，则使用 repo 默认级别。
 
 重要：issue 上的 `automation::` label 会覆盖 repo 默认级别。不确定时不标，沿用 repo 默认。只想沉淀讨论结果且暂不自动化时，标 `automation::off`。
 
-apply.cjs 和 create-issue.cjs 接受 `automation::off`、`automation::plan` 和 `automation::build`。
+apply.cjs 和 create-issue.cjs 接受 `automation::off` 和 `automation::build`。
 `automation::triage` 不是合法 label 值。
 
 ### optimization::
@@ -95,7 +93,7 @@ Issue 工作量规模。用于 Weighted Throughput 统计；同一 issue 必须�
 | `size::L` | 3 | 跨模块或高回归面工作 |
 | `size::XL` | 5 | 大范围、架构性或应考虑拆分的工作 |
 
-进入 `flow::plan` 或 `flow::build` 前，issue 必须有且仅有一个 `size::`。缺失时，agent 根据 issue 标题、正文、评论和仓库上下文补打；无法判断时用 `size::M` 并留下低置信度说明。多个 `size::` 会阻断 plan/build 流转，必须先修正为一个。
+进入 `flow::build` 前，issue 必须有且仅有一个 `size::`。缺失时，agent 根据 issue 标题、正文、评论和仓库上下文补打；无法判断时用 `size::M` 并留下低置信度说明。多个 `size::` 会阻断 build 流转，必须先修正为一个。
 
 Weighted Throughput 的最小定义：在给定时间窗口内，对完成的 issue 按唯一 `size::` label 映射权重并求和。完成口径建议使用 `status::done`，或 build PR/MR merge 后由 `pr merged` 转为 done 的 source issue。没有 size 或有多个 size 的 issue 不应进入统计。
 
@@ -135,4 +133,4 @@ PR/MR 级自动 review 暂停开关。**只用于 PR/MR，不用于 issue。**
 - 不指定某个 prefix 时，不触碰该 prefix 的现有 label
 - `--clear-flow` 清除所有 `flow::` label 但不添加新的
 - `--clear-automation` 清除所有 `automation::` label 但不添加新的
-- `flow::plan` / `flow::build` 执行前必须有且仅有一个 `size::` label
+- `flow::build` 执行前必须有且仅有一个 `size::` label

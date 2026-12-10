@@ -71,11 +71,6 @@ const MANAGED_LABEL_GROUPS = {
         description: 'Waiting for triage',
       },
       {
-        name: 'flow::plan',
-        color: '0052CC',
-        description: 'Waiting for a plan action',
-      },
-      {
         name: 'flow::build',
         color: '1D76DB',
         description: 'Waiting for implementation',
@@ -107,11 +102,6 @@ const MANAGED_LABEL_GROUPS = {
         name: 'automation::off',
         color: '6A737D',
         description: 'Automation is explicitly disabled for this issue',
-      },
-      {
-        name: 'automation::plan',
-        color: '7057FF',
-        description: 'Automation may execute the configured plan flow',
       },
       {
         name: 'automation::build',
@@ -291,7 +281,7 @@ function resolveIssueSizeLabel(labels) {
     return {
       ok: false,
       code: 'missing_size_label',
-      reason: 'This issue needs exactly one size:: label before it can enter flow::plan or flow::build.',
+      reason: 'This issue needs exactly one size:: label before it can enter flow::build.',
     };
   }
   if (matches.length > 1) {
@@ -347,7 +337,7 @@ function requireSingleIssueSize(labels, context = {}) {
     : 'issue-flow issue apply --issue <number> --size size::M';
   throw new Error(
     [
-      'This issue needs exactly one size:: label before it can enter flow::plan or flow::build.',
+      'This issue needs exactly one size:: label before it can enter flow::build.',
       'Choose size::XS, size::S, size::M, size::L, or size::XL and pass --size size::<value>.',
       'If you are unsure, use size::M and leave a low-confidence note.',
       `Next step example: ${command}`,

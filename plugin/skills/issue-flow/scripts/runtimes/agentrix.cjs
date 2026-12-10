@@ -28,7 +28,7 @@ const TASK_COMMENT_RUN_PATTERN = /^(?:[-*]\s+)?Run:\s*`([^`]+)`\s*$/im;
 const TASK_COMMENT_DETAIL_URL_PATTERN = /Agentrix task queued:\s*\[open task\]\(([^)]+)\)/i;
 const REVIEW_COMMENT_TASK_PATTERN = /^(?:[-*]\s+)?Review task:\s*`([^`]+)`\s*$/im;
 const REVIEW_COMMENT_HEAD_PATTERN = /^(?:[-*]\s+)?Head:\s*`([^`]+)`\s*$/im;
-const ISSUE_TASK_COMMENT_MARKER_PATTERN = /<!--\s*issue-flow:agentrix:task:(triage|plan|build)\s*-->/i;
+const ISSUE_TASK_COMMENT_MARKER_PATTERN = /<!--\s*issue-flow:agentrix:task:(triage|build)\s*-->/i;
 const PLAN_SUBDIR = 'plan';
 const FEATURE_PLAN_FILE = '001-implementation.md';
 const BUG_PLAN_FILE = '001-root-cause-and-fix.md';
@@ -86,16 +86,14 @@ const TEMPLATE_FILES = {
   planImpl: 'plan-impl.md',
 };
 
-const SUPPORTED_ACTIONS = ['triage', 'plan', 'build', 'general', 'review'];
+const SUPPORTED_ACTIONS = ['triage', 'build', 'general', 'review'];
 const ACTION_CONTEXT_POLICIES = {
   triage: { input: 'issue' },
-  plan: { input: 'issue', repository: true, output: 'plan' },
-  build: { input: 'plan-or-issue', repository: true },
+  build: { input: 'issue', repository: true },
   general: { input: 'issue' },
 };
 const CLIENT_TASK_ACTIONS = {
   triage: 'triage',
-  plan: 'plan',
   build: 'build',
   general: 'general',
   review: 'review',
@@ -196,16 +194,7 @@ function promptNameForAction(action, issue) {
   if (action === 'build' && hasLabel(issue, 'type::docs')) {
     return 'buildDocs';
   }
-  if (action !== 'plan') {
-    return action;
-  }
-  if (hasLabel(issue, 'type::optimization')) {
-    return 'planOptimization';
-  }
-  if (isVisualPlanEnabled(issue)) {
-    return hasLabel(issue, 'type::bug') ? 'planVisualBug' : 'planVisualImpl';
-  }
-  return hasLabel(issue, 'type::bug') ? 'planBug' : 'planImpl';
+  return action;
 }
 
 function templateNameForIssue(issue) {
@@ -380,14 +369,6 @@ function formatRequiredSkills(action = '', issue = {}) {
   const lines = [
     `Read this project-level skill file before acting: \`${normalizeRepoPath(path.join(skillRootDir(), 'SKILL.md'))}\``,
   ];
-  if (action === 'plan' && isVisualPlanEnabled(issue)) {
-    if (!hasLabel(issue, 'type::optimization')) {
-      lines.push('', `Read and follow the visual plan skill: \`${normalizeRepoPath(path.join(skillRootDir(), '..', 'vision-plan', 'SKILL.md'))}\``);
-    }
-  }
-  if (action === 'plan' && hasLabel(issue, 'type::optimization')) {
-    lines.push('', `Read and follow the automation optimizer skill: \`${normalizeRepoPath(path.join(skillRootDir(), '..', 'automation-optimizer', 'SKILL.md'))}\``);
-  }
   return formatContextBlock('required_skills', lines);
 }
 
@@ -455,29 +436,7 @@ function formatReviewSubmission(pr) {
 }
 
 function formatOutputContext(kind, issue, options = {}) {
-  if (kind !== 'plan') {
-    return '';
-  }
-  const lines = [];
-  if (!isVisualPlanEnabled(issue)) {
-    const template = resolvePlanTemplate(issue, options);
-    lines.push(`Plan template: \`${normalizeRepoPath(template.path)}\``);
-    lines.push(`Plan output file: \`${normalizeRepoPath(buildIssuePlanFile(issue, options))}\``);
-    return formatContextBlock('output_context', lines);
-  }
-  if (hasLabel(issue, 'type::optimization')) {
-    lines.push(`Optimization output JSON: \`${normalizeRepoPath(buildIssuePlanFile(issue, options))}\``);
-    lines.push(`Publish Optimization Plan: \`node ${normalizeRepoPath(path.join(skillRootDir(), 'cli.cjs'))} pr submit plan --issue ${issue.number} --artifact optimization\``);
-    return formatContextBlock('output_context', lines);
-  }
-  lines.push(`Optional decision output: \`${normalizeRepoPath(buildIssueDecisionFile(issue, options))}\``);
-  lines.push(`Plan output JSON: \`${normalizeRepoPath(buildIssuePlanFile(issue, options))}\``);
-  lines.push(`Temporary visual brief (do not commit): \`${buildIssuePlanBriefFile(issue).replace(/\\/g, '/')}\``);
-  lines.push('If a blocking decision is required, publish `decision` and stop. Otherwise publish `plan`.');
-  lines.push(`Publish Decision: \`node ${normalizeRepoPath(path.join(skillRootDir(), 'cli.cjs'))} pr submit plan --issue ${issue.number} --artifact decision\``);
-  lines.push(`Publish Plan: \`node ${normalizeRepoPath(path.join(skillRootDir(), 'cli.cjs'))} pr submit plan --issue ${issue.number} --artifact plan\``);
-
-  return formatContextBlock('output_context', lines);
+  return '';
 }
 
 function formatAdditionalInstruction(instruction) {

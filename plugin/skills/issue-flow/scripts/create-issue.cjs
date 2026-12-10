@@ -164,7 +164,7 @@ function collectCreateLabels(options) {
 }
 
 function requiresSizeForCreate(options) {
-  return options.flow === 'flow::plan' || options.flow === 'flow::build';
+  return options.flow === 'flow::build';
 }
 
 function validateCreateSizeGate(labels, options = {}) {
@@ -176,13 +176,13 @@ function validateCreateSizeGate(labels, options = {}) {
     return size;
   }
   if (size.code === 'multiple_size_labels') {
-    throw new Error(`Creating an issue with flow::plan/build requires exactly one size:: label; found: ${size.labels.join(', ')}.`);
+    throw new Error(`Creating an issue with flow::build requires exactly one size:: label; found: ${size.labels.join(', ')}.`);
   }
   if (size.code === 'invalid_size_label') {
-    throw new Error(`Creating an issue with flow::plan/build requires a managed size label; found: ${size.labels.join(', ')}.`);
+    throw new Error(`Creating an issue with flow::build requires a managed size label; found: ${size.labels.join(', ')}.`);
   }
   throw new Error(
-    'Creating an issue with flow::plan/build requires --size size::<value>. Choose size::XS/S/M/L/XL; if unsure, use size::M and mention low confidence in the body or a follow-up comment.'
+    'Creating an issue with flow::build requires --size size::<value>. Choose size::XS/S/M/L/XL; if unsure, use size::M and mention low confidence in the body or a follow-up comment.'
   );
 }
 

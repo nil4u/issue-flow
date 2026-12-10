@@ -171,7 +171,7 @@ function allOptimizationProposalsTerminal(states = []) {
 }
 
 function resolvePlanArtifactTransition(artifact) {
-  if (artifact === 'decision') return { kind: 'decision', flow: 'flow::plan' };
+  if (artifact === 'decision') return { kind: 'decision', flow: 'flow::clarify' };
   if (artifact === 'optimization') return { kind: 'optimization' };
   return { kind: 'plan', flow: 'flow::build' };
 }
@@ -230,7 +230,7 @@ function validateOptimizationArtifact(data) {
   const kinds = new Set(['project-change', 'project-developer-feedback', 'issue-flow-feedback']);
   const priorities = new Set(['priority::p0', 'priority::p1', 'priority::p2', 'priority::p3']);
   const sizes = new Set(['size::XS', 'size::S', 'size::M', 'size::L', 'size::XL']);
-  const flows = new Set(['flow::plan', 'flow::build']);
+  const flows = new Set(['flow::build']);
   for (const [index, proposal] of data.proposals.entries()) {
     const id = String(proposal && proposal.id || '').trim();
     if (!VISUAL_ID_PATTERN.test(id)) throw new Error(`proposals[${index}] must have a path-safe id`);

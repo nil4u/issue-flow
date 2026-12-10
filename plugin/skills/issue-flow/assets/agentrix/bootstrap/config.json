@@ -9,7 +9,6 @@
     "actions": {
       "defaults": {},
       "triage": {},
-      "plan": {},
       "build": {},
       "review": {},
       "general": {}

@@ -58,12 +58,11 @@ function usage() {
     '  comment    Route an issue comment for the selected runtime mention',
     '  review     Run an independent PR/MR automatic review check',
     '  review-comment  Resume the PR/MR task for a new review comment',
-    '  pr-merged  Apply merged plan/build PR transition',
+    '  pr-merged  Apply merged build PR transition',
     '  pipeline-failed  Create or update a build issue for a failed CI pipeline/job',
     '  resume     Run the action selected by the current flow:: label',
     '  general    Start a broad runtime action from a manual instruction',
     '  triage     Start triage action',
-    '  plan       Start plan action',
     '  build      Start build action',
     '',
     'Common options:',
@@ -75,7 +74,7 @@ function usage() {
     '  --pr-number <num>       PR/MR number for manual review dispatch.',
     '  --log-file <path>       Failed job log file for pipeline-failed.',
     '  --instruction <text>    Manual instruction for the general command.',
-    '  --auto-default <level>  Repository default automation level: off, triage, plan, or build.',
+    '  --auto-default <level>  Repository default automation level: off, triage, or build.',
     '  --review-enabled <bool> Enable review when true or 1. Defaults to ISSUE_FLOW_REVIEW_ENABLED.',
     '  --config <path>         Runtime config path.',
     '  --prompts-dir <path>    Agentrix prompt override directory.',
@@ -786,9 +785,6 @@ function getSingleFlowLabel(issue = {}) {
 
 function getPullRequestTaskAction(pr = {}) {
   const labels = normalizeLabels(pr.labels);
-  if (labels.includes('mr-by::plan')) {
-    return 'plan';
-  }
   if (labels.includes('mr-by::build')) {
     return 'build';
   }
@@ -833,9 +829,7 @@ function shouldSkipPullRequestReview(pr) {
 
 function shouldCheckForResumableVisualPlanTask(issue = {}) {
   const labels = normalizeLabels(issue.labels);
-  return !labels.includes('type::optimization')
-    && labels.includes('feature:visual-plan:on')
-    && labels.includes('flow::plan');
+  return false;
 }
 
 async function runAuto(options = {}, provided = {}) {
@@ -874,19 +868,6 @@ async function runAuto(options = {}, provided = {}) {
     const terminalRepo = terminalProvider.resolveRepo(payload, options);
     const optimizationCompletion = await completeOptimizationForChildIssue(terminalProvider, terminalRepo, issue.number, options);
     if (optimizationCompletion.completed) return { action: 'optimization_completed', optimizationCompletion };
-  }
-  if (shouldCheckForResumableVisualPlanTask(issue)) {
-    const planTasks = listResumableIssueTasks(await listIssueComments(issue, options), runtime)
-      .filter((task) => task.action === 'plan');
-    if (planTasks.length === 1) {
-      logIssueFlow('Automatic Plan start skipped because the Decision review resumes its original task', { issue: `#${issue.number}` });
-      return {
-        action: 'skipped',
-        reason: 'decision_review_resumes_original_task',
-        issueNumber: issue.number,
-        taskId: planTasks[0].taskId,
-      };
-    }
   }
   const decision = resolveAutomationDecision(issue, runtime, options);
   if (!decision.shouldRun) {
@@ -1059,7 +1040,7 @@ async function runPrMerged(options = {}) {
     const runtime = loadRuntime(options);
     const instruction = typeof runtime.buildDecisionMergeResumeInstruction === 'function'
       ? runtime.buildDecisionMergeResumeInstruction(transition)
-      : 'Decision MR 已批准并合并，请继续当前任务并生成 Plan MR。';
+      : 'Decision 已完成，请继续执行 Build。';
     const pullRequest = {
       provider: transition.provider,
       owner: transition.sourceIssue.owner,
@@ -1075,7 +1056,7 @@ async function runPrMerged(options = {}) {
     const autoResume = await resumeTaskForReviewComment(pullRequest, transition.taskId, instruction, options, {
       pullRequest,
       sourceIssueNumber: transition.issueNumber,
-      taskAction: 'plan',
+      taskAction: 'build',
       decisionMerge: transition,
     });
     return { transition, autoResume };
@@ -1317,7 +1298,6 @@ async function main(argv = process.argv.slice(2)) {
       break;
     case 'general':
     case 'triage':
-    case 'plan':
     case 'build':
       await runDirectAction(command, options);
       break;
