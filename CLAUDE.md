@@ -8,7 +8,7 @@ npm-workspaces monorepo(Node 22),两个独立版本管理的产品加根级 dogf
 
 - `plugin/` — issue-flow 插件/CLI 产品(标签驱动的 issue 状态机与确定性 provider 操作)
 - `console/` — 管理控制台产品(`console/api` Fastify + Prisma API 服务,`console/web` Vite/React 前端)
-- 根级 `.agentrix/`、`.agents/skills/`、`.claude/skills/`、`.issue-flow/`、`.github/agentrix/`、`.github/workflows/issue-flow-*.yml` — 本仓库给自己安装的插件运行时(dogfooding),由安装器生成,不手工编辑;安装的插件副本在 `.agentrix/plugins/issue-flow/`,Codex/Claude Code skill 与统一 CLI 通过相对 symlink 指向该副本,`.issue-flow/install-manifest.json` 记录文件与链接状态
+- 根级 `.agents/skills/`、`.claude/skills/`、`.issue-flow/`、`.github/agentrix/`、`.github/workflows/issue-flow-*.yml` — 本仓库给自己安装的插件运行时(dogfooding),由安装器生成,不手工编辑;安装的插件副本在 `.issue-flow/plugin/`,Codex/Claude Code skill 与统一 CLI 通过相对 symlink 指向该副本,`.issue-flow/install-manifest.json` 记录文件与链接状态
 
 ## Structure
 

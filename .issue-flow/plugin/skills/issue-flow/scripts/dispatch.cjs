@@ -16,6 +16,7 @@ const { completeOptimizationForChildIssue } = require('./optimization-completion
 const { resolveIssueTarget } = require('./milestones.cjs');
 
 const DEFAULT_RUNTIME = 'agentrix';
+const GITHUB_DEFAULT_SERVER_URL = 'https://github.com';
 const TRIGGER_COMMENT_REACTION = 'eyes';
 const VALUE_OPTIONS = new Set([
   '--event',
@@ -57,12 +58,11 @@ function usage() {
     '  comment    Route an issue comment for the selected runtime mention',
     '  review     Run an independent PR/MR automatic review check',
     '  review-comment  Resume the PR/MR task for a new review comment',
-    '  pr-merged  Apply merged plan/build PR transition',
+    '  pr-merged  Apply merged build PR transition',
     '  pipeline-failed  Create or update a build issue for a failed CI pipeline/job',
     '  resume     Run the action selected by the current flow:: label',
     '  general    Start a broad runtime action from a manual instruction',
     '  triage     Start triage action',
-    '  plan       Start plan action',
     '  build      Start build action',
     '',
     'Common options:',
@@ -74,7 +74,7 @@ function usage() {
     '  --pr-number <num>       PR/MR number for manual review dispatch.',
     '  --log-file <path>       Failed job log file for pipeline-failed.',
     '  --instruction <text>    Manual instruction for the general command.',
-    '  --auto-default <level>  Repository default automation level: off, triage, plan, or build.',
+    '  --auto-default <level>  Repository default automation level: off, triage, or build.',
     '  --review-enabled <bool> Enable review when true or 1. Defaults to ISSUE_FLOW_REVIEW_ENABLED.',
     '  --config <path>         Runtime config path.',
     '  --prompts-dir <path>    Agentrix prompt override directory.',
@@ -322,7 +322,7 @@ async function claimActionTask(issue, action, runtime, data, options = {}) {
     };
   }
 
-  const created = await createIssueComment(issue, runtime.buildTaskComment(action, { status: 'starting' }, data), options);
+  const created = await createIssueComment(issue, buildTaskCommentBody(runtime, action, { status: 'starting' }, data), options);
   if (options.dryRun) {
     return {
       claimed: true,
@@ -359,7 +359,7 @@ async function claimPullRequestActionTask(pr, action, runtime, data, options = {
     };
   }
 
-  const created = await createPullRequestComment(pr, runtime.buildTaskComment(action, { status: 'starting' }, data), options);
+  const created = await createPullRequestComment(pr, buildTaskCommentBody(runtime, action, { status: 'starting' }, data), options);
   if (options.dryRun) {
     return {
       claimed: true,
@@ -385,6 +385,27 @@ async function claimPullRequestActionTask(pr, action, runtime, data, options = {
     claimed: true,
     comment: created,
   };
+}
+
+function resolvePipelineJobUrl(env = process.env) {
+  if (env.ISSUE_FLOW_JOB_URL) {
+    return env.ISSUE_FLOW_JOB_URL;
+  }
+  if (env.CI_JOB_URL) {
+    return env.CI_JOB_URL;
+  }
+  if (env.GITHUB_RUN_ID && env.GITHUB_REPOSITORY) {
+    const serverUrl = String(env.GITHUB_SERVER_URL || GITHUB_DEFAULT_SERVER_URL).replace(/\/+$/, '');
+    const attempt = Number(env.GITHUB_RUN_ATTEMPT);
+    const attemptPath = Number.isInteger(attempt) && attempt > 1 ? `/attempts/${attempt}` : '';
+    return `${serverUrl}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}${attemptPath}`;
+  }
+  return '';
+}
+
+function buildTaskCommentBody(runtime, action, result, data = {}) {
+  const jobUrl = data.jobUrl === undefined ? resolvePipelineJobUrl() : data.jobUrl;
+  return runtime.buildTaskComment(action, result, jobUrl ? { ...data, jobUrl } : data);
 }
 
 async function acknowledgeAutoIssue(issue, action, runtime, data, options = {}) {
@@ -566,7 +587,7 @@ async function startAction(action, issue, options = {}, data = {}) {
 
   await acknowledgeAutoIssue(currentIssue, action, runtime, taskData, options);
   if (taskClaim.comment && taskClaim.comment.id) {
-    await updateIssueComment(currentIssue, taskClaim.comment.id, runtime.buildTaskComment(action, result, taskData), options);
+    await updateIssueComment(currentIssue, taskClaim.comment.id, buildTaskCommentBody(runtime, action, result, taskData), options);
   }
   logIssueFlow('Finished action', {
     action,
@@ -646,7 +667,7 @@ async function startPullRequestReview(pr, options = {}, data = {}) {
       await updatePullRequestComment(
         currentPr,
         existingReviewTask.id,
-        runtime.buildTaskComment(action, { ...result, runId: taskId }, resumeData),
+        buildTaskCommentBody(runtime, action, { ...result, runId: taskId }, resumeData),
         options
       );
     }
@@ -695,7 +716,7 @@ async function startPullRequestReview(pr, options = {}, data = {}) {
   }
 
   if (taskClaim.comment && taskClaim.comment.id) {
-    await updatePullRequestComment(currentPr, taskClaim.comment.id, runtime.buildTaskComment(action, result, taskData), options);
+    await updatePullRequestComment(currentPr, taskClaim.comment.id, buildTaskCommentBody(runtime, action, result, taskData), options);
   }
   logIssueFlow('Finished PR/MR review', {
     pr: `#${currentPr.number}`,
@@ -721,7 +742,7 @@ async function resumeTaskForReviewComment(target, taskId, instruction, options =
   };
   let taskComment;
   if (data.issueTask) {
-    taskComment = await createIssueComment(target, runtime.buildTaskComment(action, {
+    taskComment = await createIssueComment(target, buildTaskCommentBody(runtime, action, {
       status: 'queued',
       runId: taskId,
       detailUrl: data.issueTask.detailUrl,
@@ -744,7 +765,7 @@ async function resumeTaskForReviewComment(target, taskId, instruction, options =
   }
 
   if (data.issueTask && taskComment && taskComment.id) {
-    const commentBody = runtime.buildTaskComment(action, {
+    const commentBody = buildTaskCommentBody(runtime, action, {
       ...result,
       runId: taskId,
       detailUrl: result.detailUrl || data.issueTask.detailUrl,
@@ -764,9 +785,6 @@ function getSingleFlowLabel(issue = {}) {
 
 function getPullRequestTaskAction(pr = {}) {
   const labels = normalizeLabels(pr.labels);
-  if (labels.includes('mr-by::plan')) {
-    return 'plan';
-  }
   if (labels.includes('mr-by::build')) {
     return 'build';
   }
@@ -811,9 +829,7 @@ function shouldSkipPullRequestReview(pr) {
 
 function shouldCheckForResumableVisualPlanTask(issue = {}) {
   const labels = normalizeLabels(issue.labels);
-  return !labels.includes('type::optimization')
-    && labels.includes('feature:visual-plan:on')
-    && labels.includes('flow::plan');
+  return false;
 }
 
 async function runAuto(options = {}, provided = {}) {
@@ -852,19 +868,6 @@ async function runAuto(options = {}, provided = {}) {
     const terminalRepo = terminalProvider.resolveRepo(payload, options);
     const optimizationCompletion = await completeOptimizationForChildIssue(terminalProvider, terminalRepo, issue.number, options);
     if (optimizationCompletion.completed) return { action: 'optimization_completed', optimizationCompletion };
-  }
-  if (shouldCheckForResumableVisualPlanTask(issue)) {
-    const planTasks = listResumableIssueTasks(await listIssueComments(issue, options), runtime)
-      .filter((task) => task.action === 'plan');
-    if (planTasks.length === 1) {
-      logIssueFlow('Automatic Plan start skipped because the Decision review resumes its original task', { issue: `#${issue.number}` });
-      return {
-        action: 'skipped',
-        reason: 'decision_review_resumes_original_task',
-        issueNumber: issue.number,
-        taskId: planTasks[0].taskId,
-      };
-    }
   }
   const decision = resolveAutomationDecision(issue, runtime, options);
   if (!decision.shouldRun) {
@@ -1037,7 +1040,7 @@ async function runPrMerged(options = {}) {
     const runtime = loadRuntime(options);
     const instruction = typeof runtime.buildDecisionMergeResumeInstruction === 'function'
       ? runtime.buildDecisionMergeResumeInstruction(transition)
-      : 'Decision MR 已批准并合并，请继续当前任务并生成 Plan MR。';
+      : 'Decision 已完成，请继续执行 Build。';
     const pullRequest = {
       provider: transition.provider,
       owner: transition.sourceIssue.owner,
@@ -1053,7 +1056,7 @@ async function runPrMerged(options = {}) {
     const autoResume = await resumeTaskForReviewComment(pullRequest, transition.taskId, instruction, options, {
       pullRequest,
       sourceIssueNumber: transition.issueNumber,
-      taskAction: 'plan',
+      taskAction: 'build',
       decisionMerge: transition,
     });
     return { transition, autoResume };
@@ -1295,7 +1298,6 @@ async function main(argv = process.argv.slice(2)) {
       break;
     case 'general':
     case 'triage':
-    case 'plan':
     case 'build':
       await runDirectAction(command, options);
       break;
@@ -1317,6 +1319,7 @@ module.exports = {
   main,
   parseArgs,
   resolveAutomationDecision,
+  resolvePipelineJobUrl,
   resolveRepoDefaultAutomationLevel,
   resolveReviewEnabled,
   resolveRuntimeResumeDecision,

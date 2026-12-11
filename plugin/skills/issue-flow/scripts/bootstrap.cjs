@@ -48,7 +48,8 @@ const AGENTRIX_PROJECT_DIRS = [
   ['skills/issue-flow/assets/agentrix/runtime/prompts', '.issue-flow/prompts', { mode: MODE_CUSTOMIZABLE }],
   ['skills/issue-flow/assets/agentrix/runtime/templates', '.issue-flow/templates', { mode: MODE_CUSTOMIZABLE }],
 ];
-const AGENTRIX_PLUGIN_ROOT = '.agentrix/plugins/issue-flow';
+const AGENTRIX_PLUGIN_ROOT = '.issue-flow/plugin';
+const LEGACY_AGENTRIX_PLUGIN_ROOT = '.agentrix/plugins/issue-flow';
 const LEGACY_AGENTRIX_PROJECT_ROOT = '.agentrix/issue-flow';
 const AGENTRIX_PLUGIN_SPECS = [
   [
@@ -104,7 +105,7 @@ function agentrixBootstrapAssetsDir() {
 
 function usage() {
   return [
-    'Usage: bootstrap.cjs <github|gitlab> [options]',
+    'Usage: bootstrap.cjs <github|gitlab|uninstall> [options]',
     '',
     'Installs issue-flow runtime files and workflows using the selected runtime conventions.',
     '',
@@ -1134,6 +1135,14 @@ function removeAgentrixPluginRootForForce(options = {}) {
   }
 }
 
+function removeLegacyAgentrixPluginRoot(options = {}) {
+  const target = path.resolve(installCwd(options), LEGACY_AGENTRIX_PLUGIN_ROOT);
+  if (!fs.existsSync(target)) return [];
+  if (!options.dryRun) fs.rmSync(target, { recursive: true, force: true });
+  if (!options.dryRun) pruneEmptyDirectories(path.dirname(path.dirname(target)));
+  return [{ action: options.dryRun ? 'would_remove' : 'removed', source: target, target }];
+}
+
 function installAgentrixPlugin(options = {}) {
   resolveRuntime(options);
   removeAgentrixPluginRootForForce(options);
@@ -1143,12 +1152,13 @@ function installAgentrixPlugin(options = {}) {
 function removeLegacyAgentrixProjectRoot(options = {}) {
   const cwd = options.cwd || process.cwd();
   const target = path.resolve(cwd, LEGACY_AGENTRIX_PROJECT_ROOT);
-  if (!options.force || !fs.existsSync(target)) {
+  if (!fs.existsSync(target)) {
     return [];
   }
 
   if (!options.dryRun) {
     fs.rmSync(target, { recursive: true, force: true });
+    pruneEmptyDirectories(path.dirname(target));
   }
   return [{
     action: options.dryRun ? 'would_remove' : 'removed',
@@ -1168,6 +1178,7 @@ function installGithub(options = {}) {
   resolveRuntime(options);
   removeAgentrixPluginRootForForce(options);
   return [
+    ...removeLegacyAgentrixPluginRoot(options),
     ...removeLegacyAgentrixProjectRoot(options),
     ...runFileInstall([
       ...packageInstallSpecs(AGENTRIX_PLUGIN_SPECS),
@@ -1319,9 +1330,53 @@ function installGitlab(options = {}) {
     return { ...result, message: rootCi.message };
   });
   return [
+    ...removeLegacyAgentrixPluginRoot(options),
     ...removeLegacyAgentrixProjectRoot(options),
     ...results,
   ];
+}
+
+function uninstall(options = {}) {
+  const manifest = readInstallManifest(options);
+  const operations = [];
+  for (const [targetRelative, entry] of Object.entries(manifest.files)) {
+    const target = path.resolve(installCwd(options), targetRelative);
+    const currentHash = currentTargetHash(target);
+    if (!fs.existsSync(target)) continue;
+    if (options.force || entry.mode === MODE_MANAGED || currentHash === entry.sha256) {
+      operations.push({ operation: 'remove', kind: 'stale', target, targetRelative, entryType: 'file', action: 'removed', dryAction: 'would_remove' });
+    } else {
+      operations.push({ operation: 'conflict', kind: 'stale', target, targetRelative, entryType: 'file', mode: entry.mode, reason: 'stale-modified', currentHash, action: 'conflict', dryAction: 'would_conflict' });
+    }
+  }
+  for (const [targetRelative, entry] of Object.entries(manifest.links || {})) {
+    const target = path.resolve(installCwd(options), targetRelative);
+    if (!fs.existsSync(target)) continue;
+    if (options.force || (fs.lstatSync(target).isSymbolicLink() && fs.readlinkSync(target) === entry.target)) {
+      operations.push({ operation: 'remove', kind: 'stale', target, targetRelative, entryType: 'symlink', action: 'removed', dryAction: 'would_remove' });
+    } else {
+      operations.push({ operation: 'conflict', kind: 'stale', target, targetRelative, entryType: 'symlink', mode: entry.mode, reason: 'stale-modified', action: 'conflict', dryAction: 'would_conflict' });
+    }
+  }
+  const resolved = resolveConflicts(operations, options);
+  applyFileOperations(resolved, options);
+  const results = summarizeGroupOperations(resolved, options);
+  if (!options.dryRun && resolved.every((operation) => operation.operation !== 'conflict')) {
+    const manifestTarget = manifestPath(options);
+    if (fs.existsSync(manifestTarget)) fs.rmSync(manifestTarget, { force: true });
+    const pluginRoot = path.resolve(installCwd(options), AGENTRIX_PLUGIN_ROOT);
+    pruneEmptyDirectories(pluginRoot);
+  }
+  return [...results, ...removeLegacyAgentrixPluginRoot(options)];
+}
+
+function pruneEmptyDirectories(root) {
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return;
+  for (const entry of fs.readdirSync(root)) {
+    const child = path.join(root, entry);
+    if (fs.statSync(child).isDirectory()) pruneEmptyDirectories(child);
+  }
+  if (fs.readdirSync(root).length === 0) fs.rmSync(root, { recursive: true, force: true });
 }
 
 function printResults(results) {
@@ -1337,13 +1392,14 @@ function printResults(results) {
 }
 
 function runBootstrap(target, options = {}) {
+  if (target === 'uninstall') return uninstall(options);
   if (target === 'github') {
     return installGithub(options);
   }
   if (target === 'gitlab') {
     return installGitlab(options);
   }
-  throw new Error('bootstrap target must be github or gitlab');
+  throw new Error('bootstrap target must be github, gitlab, or uninstall');
 }
 
 function createInstallPlan(target, options = {}) {
@@ -1397,6 +1453,7 @@ module.exports = {
   AGENTRIX_PROJECT_DIRS,
   AGENTRIX_PROJECT_FILES,
   AGENTRIX_PLUGIN_ROOT,
+  LEGACY_AGENTRIX_PLUGIN_ROOT,
   AGENTRIX_PLUGIN_SPECS,
   LEGACY_AGENTRIX_PROJECT_ROOT,
   MANAGED_SYMLINKS,
@@ -1408,6 +1465,7 @@ module.exports = {
   parseArgs,
   createInstallPlan,
   runBootstrap,
+  uninstall,
 };
 
 if (require.main === module) {

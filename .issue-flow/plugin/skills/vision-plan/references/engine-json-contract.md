@@ -571,6 +571,6 @@ The checker and submit script enforce:
 Run:
 
 ```bash
-node .agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/check.mjs <decision.json.isv>
-node .agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/check.mjs <plan.json.isv> --brief <temporary-visual-brief-path>
+node .issue-flow/plugin/skills/vision-plan/plan-kit/check.mjs <decision.json.isv>
+node .issue-flow/plugin/skills/vision-plan/plan-kit/check.mjs <plan.json.isv> --brief <temporary-visual-brief-path>
 ```

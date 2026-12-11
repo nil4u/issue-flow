@@ -1,4 +1,4 @@
-const ACTION_NAMES = ['defaults', 'triage', 'plan', 'build', 'review', 'general'];
+const ACTION_NAMES = ['defaults', 'triage', 'build', 'review', 'general'];
 const ACTION_FIELDS = ['agent', 'model', 'reasoningEffort'];
 const REASONING_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 

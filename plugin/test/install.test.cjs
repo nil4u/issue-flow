@@ -82,7 +82,7 @@ test('install script installs GitHub runtime from checkout source', () => {
     const result = runInstall(['github', '--force'], { cwd: root });
     assert.equal(result.status, 0, result.stderr || result.stdout);
     assert.doesNotMatch(result.stdout, /\.claude-plugin/);
-    assert.match(result.stdout, /written \.agentrix\/plugins\/issue-flow\/skills\/issue-flow/);
+    assert.match(result.stdout, /written \.issue-flow\/plugin\/skills\/issue-flow/);
     assert.match(result.stdout, /written \.issue-flow\/config\.json/);
     assert.match(result.stdout, /written \.issue-flow\/instructions\.md/);
     assert.match(result.stdout, /written \.issue-flow\/issues\/README\.md/);
@@ -100,28 +100,28 @@ test('install script installs GitHub runtime from checkout source', () => {
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/templates/type-docs.md')), true);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/issues/README.md')), true);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/install-manifest.json')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/.claude-plugin')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/.claude-plugin')), false);
     const manifest = JSON.parse(fs.readFileSync(path.join(root, '.issue-flow/install-manifest.json'), 'utf8'));
     assert.equal(Object.keys(manifest.files).some((file) => file.includes('.claude-plugin')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/domain/index.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/create-issue.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/SKILL.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/references/engine-json-contract.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/domain/index.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/create-issue.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/cli.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/references/engine-json-contract.md')), true);
     const projectConfig = JSON.parse(fs.readFileSync(path.join(root, '.issue-flow/config.json'), 'utf8'));
     assert.equal('repositoryId' in projectConfig, false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/check.mjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/automation-optimizer/scripts/task-context.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/automation-optimizer/SKILL.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/kit.css')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/plan-kit/check.mjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/automation-optimizer/scripts/task-context.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/automation-optimizer/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/plan-kit/kit.css')), false);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/plan-kit/kit.css')), false);
     assert.match(fs.readFileSync(path.join(root, '.issue-flow/prompts/plan-impl.prompt.md'), 'utf8'), /提交方案(?:的)? PR\/MR/);
     assert.match(fs.readFileSync(path.join(root, '.issue-flow/prompts/plan-visual-impl.prompt.md'), 'utf8'), /Decision 或 Visual Plan/);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/bootstrap-links.cjs')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/bootstrap.cjs')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/package.json')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/bootstrap-links.cjs')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/bootstrap.cjs')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/package.json')), false);
     assertInstalledSymlinks(root);
     const cli = spawnSync(process.execPath, ['.issue-flow/cli.cjs', '--help'], {
       cwd: root,
@@ -140,12 +140,29 @@ test('install script dry-run does not write target files', () => {
     const result = runInstall(['github', '--dry-run'], { cwd: root });
     assert.equal(result.status, 0, result.stderr || result.stdout);
     assert.doesNotMatch(result.stdout, /\.claude-plugin/);
-    assert.match(result.stdout, /would_write \.agentrix\/plugins\/issue-flow\/skills\/issue-flow/);
+    assert.match(result.stdout, /would_write \.issue-flow\/plugin\/skills\/issue-flow/);
     assert.equal(fs.existsSync(path.join(root, '.agentrix')), false);
     assert.equal(fs.existsSync(path.join(root, '.agents')), false);
     assert.equal(fs.existsSync(path.join(root, '.claude')), false);
     assert.equal(fs.existsSync(path.join(root, '.github')), false);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow')), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('install script uninstalls manifest files and managed links', () => {
+  const root = makeTempRoot();
+  try {
+    const install = runInstall(['github', '--force'], { cwd: root });
+    assert.equal(install.status, 0, install.stderr || install.stdout);
+    const uninstall = runInstall(['uninstall', '--force'], { cwd: root });
+    assert.equal(uninstall.status, 0, uninstall.stderr || uninstall.stdout);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/install-manifest.json')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin')), false);
+    assert.equal(fs.existsSync(path.join(root, '.agents/skills/issue-flow')), false);
+    assert.equal(fs.existsSync(path.join(root, '.claude/skills/vision-plan')), false);
+    assert.equal(fs.existsSync(path.join(root, '.github/workflows/issue-flow-auto.yml')), false);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

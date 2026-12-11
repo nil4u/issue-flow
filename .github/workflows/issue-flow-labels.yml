@@ -3,7 +3,7 @@ name: Issue Flow Labels
 on:
   push:
     paths:
-      - '.agentrix/plugins/issue-flow/**'
+      - '.issue-flow/plugin/**'
       - '.github/workflows/issue-flow-*.yml'
       - '.issue-flow/**'
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
 
       - name: Setup Node.js
@@ -38,4 +38,4 @@ jobs:
       - name: Sync issue-flow labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs --provider github --repo "${{ github.repository }}"
+        run: node .issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs --provider github --repo "${{ github.repository }}"

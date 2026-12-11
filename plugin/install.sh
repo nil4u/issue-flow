@@ -6,7 +6,7 @@ DEFAULT_REF="main"
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [github|gitlab|auto] [--force] [--dry-run] [--plan-json] [--decision-file <path>]
+Usage: install.sh [github|gitlab|auto|uninstall] [--force] [--dry-run] [--plan-json] [--decision-file <path>]
 
 Installs issue-flow into the current project, including Codex and Claude Code skill links.
 GitHub CI synchronizes issue-flow labels after push. For GitLab, use the management console or run issue-flow labels sync.
@@ -112,13 +112,16 @@ case "$target" in
       shift
     fi
     ;;
+  uninstall)
+    shift
+    ;;
   *)
-    die "target must be github, gitlab, or auto"
+    die "target must be github, gitlab, auto, or uninstall"
     ;;
 esac
 
 require_command node
-if [ "$target" = "auto" ] || [ -z "$(script_dir)" ]; then
+if [ "$target" = "auto" ] || [ "$target" = "uninstall" ] || [ -z "$(script_dir)" ]; then
   require_command git
 fi
 

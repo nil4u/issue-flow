@@ -32,7 +32,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
 
       - name: Setup Node.js
@@ -50,4 +50,4 @@ jobs:
           AGENTRIX_ISSUE_FLOW_AGENT: ${{ vars.AGENTRIX_ISSUE_FLOW_AGENT }}
           ISSUE_FLOW_COMMENT_AUTHOR_BLACKLIST: ${{ vars.ISSUE_FLOW_COMMENT_AUTHOR_BLACKLIST }}
         run: |
-          node .agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs dispatch review-comment --event "$GITHUB_EVENT_PATH"
+          node .issue-flow/plugin/skills/issue-flow/cli.cjs dispatch review-comment --event "$GITHUB_EVENT_PATH"

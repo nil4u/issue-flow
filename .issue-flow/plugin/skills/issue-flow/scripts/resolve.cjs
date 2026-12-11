@@ -4,7 +4,7 @@
  * resolve.cjs — Pure routing decision logic for issue-flow.
  *
  * Given an issue's current state (labels, open/closed), outputs the action
- * that should be taken (triage/plan/build/skip) and the reason why.
+ * that should be taken (triage/build/skip) and the reason why.
  *
  * This script has NO side effects — it does not call provider APIs, start agents,
  * or modify any state. It only reads event payloads and outputs a JSON decision.
@@ -22,10 +22,9 @@ const AUTOMATION_OFF_LABEL = 'automation::off';
 const NON_RESUMABLE_STATUS_LABELS = new Set(['status::done', 'status::drop', 'status::suspend']);
 const SUPPORTED_FLOW_COMMANDS = new Map([
   ['flow::triage', 'triage'],
-  ['flow::plan', 'plan'],
   ['flow::build', 'build'],
 ]);
-const AUTOMATION_LEVELS = ['off', 'triage', 'plan', 'build'];
+const AUTOMATION_LEVELS = ['off', 'triage', 'build'];
 const AUTOMATION_LEVEL_RANK = new Map(AUTOMATION_LEVELS.map((level, index) => [level, index]));
 
 function normalizeAutomationLevel(value, name = 'automation level') {
@@ -117,7 +116,7 @@ function resolveIssueAutomationLevel(labels) {
 }
 
 function resolvePlanBuildSizeConflict(labels, action) {
-  if (action !== 'plan' && action !== 'build') {
+  if (action !== 'build') {
     return undefined;
   }
   const size = resolveIssueSizeLabel(labels);
@@ -369,7 +368,6 @@ function shouldRunAutoForEvent(payload = {}) {
 
   return (
     label.startsWith(FLOW_PREFIX) ||
-    label === 'automation::plan' ||
     label === 'automation::build' ||
     label === ACTIVE_STATUS_LABEL
   );
@@ -389,7 +387,7 @@ function usage() {
     'Options:',
     '  --event <path>          Event JSON path',
     '  --issue-number <num>    Issue number (alternative to --event)',
-    '  --auto-default <level>  Repository default automation level: off, triage, plan, build',
+    '  --auto-default <level>  Repository default automation level: off, triage, build',
     '  --provider <name>       github or gitlab',
     '  --repo <owner/repo>     Repository override',
     '',

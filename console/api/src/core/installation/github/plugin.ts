@@ -37,8 +37,8 @@ export function githubPluginProvider(context) {
           url.username = 'x-access-token'; url.password = token
           return url.toString()
         },
-        sparsePaths: ['.github/workflows/**', '.issue-flow/**', '.agentrix/plugins/issue-flow/**'],
-        paths: ['.github/workflows', '.issue-flow', '.agentrix/plugins/issue-flow'],
+        sparsePaths: ['.github/workflows/**', '.issue-flow/**'],
+        paths: ['.github/workflows', '.issue-flow'],
         async createChange(change) {
           const pr = await providerFetch(client, 'POST', `${githubRepoPath(project)}/pulls`, {
             head: change.sourceBranch, base: change.targetBranch,

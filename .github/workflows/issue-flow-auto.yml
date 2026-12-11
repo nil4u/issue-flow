@@ -18,7 +18,6 @@ jobs:
       (
         github.event.action != 'labeled' ||
         startsWith(github.event.label.name, 'flow::') ||
-        github.event.label.name == 'automation::plan' ||
         github.event.label.name == 'automation::build' ||
         github.event.label.name == 'status::active'
       )
@@ -35,7 +34,7 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
 
       - name: Setup Node.js
@@ -46,7 +45,7 @@ jobs:
       - name: Ensure intake labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/intake.cjs --issue-number "${{ github.event.issue.number }}"
+        run: node .issue-flow/plugin/skills/issue-flow/scripts/intake.cjs --issue-number "${{ github.event.issue.number }}"
 
       - name: Route automatic issue-flow action
         env:
@@ -58,4 +57,4 @@ jobs:
           AGENTRIX_RUNNER_ID: ${{ vars.AGENTRIX_RUNNER_ID }}
           AGENTRIX_ISSUE_FLOW_AGENT: ${{ vars.AGENTRIX_ISSUE_FLOW_AGENT }}
           ISSUE_FLOW_AUTO_DEFAULT: ${{ vars.ISSUE_FLOW_AUTO_DEFAULT }}
-        run: node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs auto --event "$GITHUB_EVENT_PATH"
+        run: node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs auto --event "$GITHUB_EVENT_PATH"

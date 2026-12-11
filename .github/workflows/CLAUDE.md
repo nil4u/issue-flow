@@ -19,6 +19,6 @@ auto-version-bump.yml -> scripts/bump-release-version.cjs、plugin/package.json�
 sync-version-labels.yml -> GitHub labels。
 docker-image.yml -> plugin/package.json、console/api/package.json、console/Dockerfile、package-lock.json、console/api、console/web、plugin。
 test.yml -> npm workspaces(plugin、console/api、console/web)、Postgres service 容器、根 test/。
-issue-flow-*.yml -> .agentrix/plugins/issue-flow、.issue-flow、GitHub event payload。
+issue-flow-*.yml -> .issue-flow/plugin、.issue-flow、GitHub event payload。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

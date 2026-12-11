@@ -346,14 +346,14 @@ GitLab 同步时提交 `#RRGGBB`。名称和说明在两个 provider 上保持�
 也可以由具备 label 管理权限的用户或 CI token 手动执行：
 
 ```bash
-node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs --provider github --repo owner/repo
-node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs --provider gitlab --repo group/project
+node .issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs --provider github --repo owner/repo
+node .issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs --provider gitlab --repo group/project
 ```
 
 维护时可使用：
 
 ```bash
-node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs --check
+node .issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs --check
 ```
 
 ### PR Title 规范化
@@ -448,7 +448,7 @@ Console 的 GitLab 仓库 Settings 提供独立的 **Issue Flow 执行配置**�
 3. template 文件名固定：`plan-bug.md`、`plan-impl.md`
 4. plan 查找固定为 `<planRootDir>/<issue-number>-<slug>/plan/*.md`
 5. branch 固定为 `<issue-number>-<slug>/plan` 和 `<issue-number>-<slug>/build`
-6. prompt 首位固定注入项目级 `issue-flow` skill 文件路径，例如 `.agentrix/plugins/issue-flow/skills/issue-flow/SKILL.md`
+6. prompt 首位固定注入项目级 `issue-flow` skill 文件路径，例如 `.issue-flow/plugin/skills/issue-flow/SKILL.md`
 7. task lock marker 使用 `<!-- issue-flow:agentrix:task:<action> -->`
 8. `pr-merged` 在应用 source issue 状态流转后会立即执行一次自动路由；`mr-by::plan` merge 后可直接启动 build，`mr-by::build` merge 后因 `status::done` 跳过
 9. `review`: PR/MR check; controlled by `ISSUE_FLOW_REVIEW_ENABLED=true` or `1`
@@ -464,7 +464,7 @@ node bootstrap.cjs gitlab [--runtime agentrix] [--force] [--dry-run]
 
 ### 行为
 
-- Runtime：写入 `.agentrix/plugins/issue-flow/`，只包含运行时需要的 skill、脚本和默认 prompt/template；安装期 workflow/config 不进入该目录
+- Runtime：写入 `.issue-flow/plugin/`，只包含运行时需要的 skill、脚本和默认 prompt/template；安装期 workflow/config 不进入该目录
 - GitHub：写入 `.github/workflows/issue-flow-auto.yml`、`.github/workflows/issue-flow-comment.yml`、`.github/workflows/issue-flow-pr-merged.yml`
 - GitLab：写入 `.gitlab-ci.yml` 和 `.gitlab/issue-flow.gitlab-ci.yml`
 - 如果目标项目已有 `.gitlab-ci.yml` 且尚未 include issue-flow，该文件按安装冲突处理：经确认（交互提示、

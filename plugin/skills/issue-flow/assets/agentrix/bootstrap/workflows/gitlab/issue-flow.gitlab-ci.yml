@@ -20,7 +20,7 @@ issue-flow-milestones:
       set -eu
       set -- --provider gitlab
       if [ -n "${CI_PROJECT_PATH:-}" ]; then set -- "$@" --repo "$CI_PROJECT_PATH"; fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs milestone sync "$@"
+      node .issue-flow/plugin/skills/issue-flow/cli.cjs milestone sync "$@"
 
 issue-flow-auto:
   extends: .issue-flow-runner
@@ -44,12 +44,12 @@ issue-flow-auto:
         set -- "$@" --repo "$CI_PROJECT_PATH"
       fi
       if [ "${GITLAB_BRIDGE_EVENT_ACTION:-}" = "opened" ] && [ -n "${GITLAB_BRIDGE_ISSUE_NUMBER:-}" ]; then
-        node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/intake.cjs --issue-number "$GITLAB_BRIDGE_ISSUE_NUMBER" "$@"
+        node .issue-flow/plugin/skills/issue-flow/scripts/intake.cjs --issue-number "$GITLAB_BRIDGE_ISSUE_NUMBER" "$@"
       fi
       if [ -n "${GITLAB_EVENT_PATH:-}" ]; then
         set -- "$@" --event "$GITLAB_EVENT_PATH"
       fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs auto "$@"
+      node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs auto "$@"
 
 issue-flow-comment:
   extends: .issue-flow-runner
@@ -70,7 +70,7 @@ issue-flow-comment:
       if [ -n "${GITLAB_EVENT_PATH:-}" ]; then
         set -- "$@" --event "$GITLAB_EVENT_PATH"
       fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs comment "$@"
+      node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs comment "$@"
 
 issue-flow-merged:
   extends: .issue-flow-runner
@@ -85,7 +85,7 @@ issue-flow-merged:
     - |
       set -eu
       git fetch origin "${CI_DEFAULT_BRANCH:-main}" --depth 1
-      git checkout FETCH_HEAD -- .agentrix/plugins/issue-flow .issue-flow
+      git checkout FETCH_HEAD -- .issue-flow
       set -- --provider gitlab
       if [ -n "${CI_PROJECT_PATH:-}" ]; then
         set -- "$@" --repo "$CI_PROJECT_PATH"
@@ -93,7 +93,7 @@ issue-flow-merged:
       if [ -n "${GITLAB_EVENT_PATH:-}" ]; then
         set -- "$@" --event "$GITLAB_EVENT_PATH"
       fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs pr-merged "$@"
+      node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs pr-merged "$@"
 
 issue-flow-review:
   extends: .issue-flow-runner
@@ -112,7 +112,7 @@ issue-flow-review:
     - |
       set -eu
       git fetch origin "${CI_DEFAULT_BRANCH:-main}" --depth 1
-      git checkout FETCH_HEAD -- .agentrix/plugins/issue-flow .issue-flow
+      git checkout FETCH_HEAD -- .issue-flow
       set -- --provider gitlab
       if [ -n "${CI_PROJECT_PATH:-}" ]; then
         set -- "$@" --repo "$CI_PROJECT_PATH"
@@ -126,7 +126,7 @@ issue-flow-review:
         fi
         set -- "$@" --pr-number "$GITLAB_BRIDGE_PR_NUMBER"
       fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs review "$@"
+      node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs review "$@"
 
 issue-flow-review-comment:
   extends: .issue-flow-runner
@@ -143,7 +143,7 @@ issue-flow-review-comment:
     - |
       set -eu
       git fetch origin "${CI_DEFAULT_BRANCH:-main}" --depth 1
-      git checkout FETCH_HEAD -- .agentrix/plugins/issue-flow .issue-flow
+      git checkout FETCH_HEAD -- .issue-flow
       set -- --provider gitlab
       if [ -n "${CI_PROJECT_PATH:-}" ]; then
         set -- "$@" --repo "$CI_PROJECT_PATH"
@@ -151,4 +151,4 @@ issue-flow-review-comment:
       if [ -n "${GITLAB_EVENT_PATH:-}" ]; then
         set -- "$@" --event "$GITLAB_EVENT_PATH"
       fi
-      node .agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs dispatch review-comment "$@"
+      node .issue-flow/plugin/skills/issue-flow/cli.cjs dispatch review-comment "$@"

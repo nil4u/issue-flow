@@ -38,7 +38,7 @@ Overwrite generated files:
 curl -fsSL https://raw.githubusercontent.com/nil4u/issue-flow/main/plugin/install.sh -o /tmp/issue-flow-install.sh && bash /tmp/issue-flow-install.sh github --force
 ```
 
-The installer clones `issue-flow` into a temporary directory, then writes the runtime files into the current project. It also links the installed skills into the project-level Codex (`.agents/skills/`) and Claude Code (`.claude/skills/`) discovery directories.
+The installer clones `issue-flow` into a temporary directory, then writes the runtime files into `.issue-flow` in the current project. It also links the installed skills into the project-level Codex (`.agents/skills/`) and Claude Code (`.claude/skills/`) discovery directories.
 For GitHub, committing and pushing the installed files runs a workflow that synchronizes the built-in provider labels.
 For GitLab, the management console installs and updates the labels directly. Manual GitLab installs can run `issue-flow labels sync` with project label management permission.
 
@@ -122,7 +122,7 @@ In non-interactive environments, conflicts fail without changing files. Re-run t
 
 ## What It Installs
 
-- `.agentrix/plugins/issue-flow/` - plugin manifest, Issue Flow and Vision Plan skills, scripts, and default prompts/templates
+- `.issue-flow/plugin/` - Issue Flow and Vision Plan skills and scripts
 - `.agents/skills/{issue-flow,vision-plan}` - Codex project skill links
 - `.claude/skills/{issue-flow,vision-plan}` - Claude Code project skill links
 - `.github/workflows/issue-flow-labels.yml` - automatic provider label synchronization after install or upgrade pushes
@@ -138,6 +138,14 @@ In non-interactive environments, conflicts fail without changing files. Re-run t
 - `.issue-flow/prompts/` - default prompt files you can edit
 - `.issue-flow/templates/` - default plan templates you can edit
 - `.issue-flow/issues/` - generated issue plan workspace
+
+To uninstall, download the installer and run its uninstall target:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nil4u/issue-flow/main/plugin/install.sh -o /tmp/issue-flow-install.sh && bash /tmp/issue-flow-install.sh uninstall --force
+```
+
+This removes files tracked by the install manifest and managed skill links. Modified files are reported as conflicts unless `--force` is supplied.
 
 For GitLab, it writes `.gitlab-ci.yml` and `.gitlab/issue-flow.gitlab-ci.yml` instead of GitHub workflow files.
 

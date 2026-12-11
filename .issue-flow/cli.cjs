@@ -1,1 +1,1 @@
-../.agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs
+plugin/skills/issue-flow/cli.cjs

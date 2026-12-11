@@ -139,8 +139,8 @@ test('github bootstrap writes workflow and Agentrix config convention paths', ()
     const manifest = JSON.parse(fs.readFileSync(path.join(root, '.issue-flow/install-manifest.json'), 'utf8'));
     assert.equal(manifest.version, 2);
     assert.deepEqual(Object.keys(manifest.links).sort(), managedSymlinkPaths().sort());
-    assert.equal(manifest.links['.agents/skills/issue-flow'].target, '../../.agentrix/plugins/issue-flow/skills/issue-flow');
-    assert.equal(manifest.links['.issue-flow/cli.cjs'].target, '../.agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs');
+    assert.equal(manifest.links['.agents/skills/issue-flow'].target, '../../.issue-flow/plugin/skills/issue-flow');
+    assert.equal(manifest.links['.issue-flow/cli.cjs'].target, 'plugin/skills/issue-flow/cli.cjs');
 	    assert.equal(manifest.files['.github/workflows/issue-flow-auto.yml'].mode, 'managed');
 	    assert.equal(manifest.files['.issue-flow/prompts/build-ci-failure.prompt.md'].mode, 'customizable');
 	    assert.equal(manifest.files['.issue-flow/instructions.md'].mode, 'customizable');
@@ -169,25 +169,25 @@ test('github bootstrap writes workflow and Agentrix config convention paths', ()
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/prompts/review.prompt.md')), true);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/templates/plan-impl.md')), true);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/templates/type-docs.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/.claude-plugin')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/create-issue.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/sync-labels.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/SKILL.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/references/engine-json-contract.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/check.mjs')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/vision-plan/plan-kit/kit.css')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/.claude-plugin')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/create-issue.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/sync-labels.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/cli.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/references/engine-json-contract.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/plan-kit/check.mjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/vision-plan/plan-kit/kit.css')), false);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/plan-kit/kit.css')), false);
-	    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/assets/agentrix/runtime/prompts/build-ci-failure.prompt.md')), true);
-	    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/assets/agentrix/runtime/prompts/build-docs.prompt.md')), true);
-	    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/assets/agentrix/runtime/prompts/build.prompt.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/assets/agentrix/runtime/templates/type-docs.md')), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/package.json')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/CLAUDE.md')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/bootstrap-links.cjs')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/bootstrap.cjs')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/assets/agentrix/bootstrap/workflows/github/issue-flow-auto.yml')), false);
+	    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/prompts/build-ci-failure.prompt.md')), true);
+	    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/prompts/build-docs.prompt.md')), true);
+	    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/prompts/build.prompt.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/templates/type-docs.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/package.json')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/CLAUDE.md')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/bootstrap-links.cjs')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/bootstrap.cjs')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/assets/agentrix/bootstrap/workflows/github/issue-flow-auto.yml')), false);
     assert.doesNotMatch(autoWorkflow, /\.github\/agentrix/);
     assertManagedSymlinks(root);
     const mergedWorkflow = fs.readFileSync(path.join(root, '.github/workflows/issue-flow-pr-merged.yml'), 'utf8');
@@ -235,7 +235,7 @@ test('bootstrap reports an existing skill directory as a symlink conflict and pe
     assert.equal(conflict.entryType, 'symlink');
     assert.equal(conflict.targetKind, 'directory');
     assert.equal(conflict.defaultAction, 'overwrite');
-    assert.equal(conflict.proposedTarget, '../../.agentrix/plugins/issue-flow/skills/issue-flow');
+    assert.equal(conflict.proposedTarget, '../../.issue-flow/plugin/skills/issue-flow');
 
     assert.throws(() => installGithub({ cwd: root }), /Install conflicts require an interactive terminal/);
     assert.equal(fs.existsSync(path.join(root, '.issue-flow/install-manifest.json')), false);
@@ -273,7 +273,7 @@ test('bootstrap reports and overwrites a symlink with the wrong target', () => {
       cwd: root,
       decisions: { actions: { '.agents/skills/vision-plan': 'overwrite' } },
     });
-    assert.equal(fs.readlinkSync(skillPath), '../../.agentrix/plugins/issue-flow/skills/vision-plan');
+    assert.equal(fs.readlinkSync(skillPath), '../../.issue-flow/plugin/skills/vision-plan');
     assert.equal(fs.existsSync(path.join(skillPath, 'SKILL.md')), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -289,8 +289,8 @@ test('bootstrap force replaces a conflicting path without touching the symlink t
 
     installGithub({ cwd: root, force: true });
     assert.equal(fs.lstatSync(skillPath).isSymbolicLink(), true);
-    assert.equal(fs.readlinkSync(skillPath), '../../.agentrix/plugins/issue-flow/skills/issue-flow');
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/SKILL.md')), true);
+    assert.equal(fs.readlinkSync(skillPath), '../../.issue-flow/plugin/skills/issue-flow');
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/SKILL.md')), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -301,7 +301,7 @@ test('bootstrap accepts a correct dangling symlink and restores its target', () 
   try {
     const skillPath = path.join(root, '.agents/skills/issue-flow');
     fs.mkdirSync(path.dirname(skillPath), { recursive: true });
-    fs.symlinkSync('../../.agentrix/plugins/issue-flow/skills/issue-flow', skillPath);
+    fs.symlinkSync('../../.issue-flow/plugin/skills/issue-flow', skillPath);
     assert.equal(fs.existsSync(skillPath), false);
 
     installGithub({ cwd: root });
@@ -317,12 +317,12 @@ test('bootstrap removes only a stale managed symlink', () => {
   try {
     installGithub({ cwd: root });
     const stalePath = path.join(root, '.agents/skills/stale-issue-flow');
-    fs.symlinkSync('../../.agentrix/plugins/issue-flow/skills/issue-flow', stalePath);
+    fs.symlinkSync('../../.issue-flow/plugin/skills/issue-flow', stalePath);
 
     const manifestPath = path.join(root, '.issue-flow/install-manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     manifest.links['.agents/skills/stale-issue-flow'] = {
-      target: '../../.agentrix/plugins/issue-flow/skills/issue-flow',
+      target: '../../.issue-flow/plugin/skills/issue-flow',
       mode: 'managed',
     };
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
@@ -330,7 +330,7 @@ test('bootstrap removes only a stale managed symlink', () => {
     const removed = installGithub({ cwd: root }).find((result) => result.target === stalePath);
     assert.equal(removed.action, 'removed');
     assert.equal(fs.lstatSync(path.join(root, '.agents/skills/issue-flow')).isSymbolicLink(), true);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/SKILL.md')), true);
     assert.throws(() => fs.lstatSync(stalePath), /ENOENT/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -506,12 +506,12 @@ test('bootstrap removes unmodified stale files tracked by the manifest', () => {
   const root = makeTempRoot();
   try {
     installGithub({ cwd: root });
-    const stalePath = path.join(root, '.agentrix/plugins/issue-flow/stale.txt');
+    const stalePath = path.join(root, '.issue-flow/plugin/stale.txt');
     fs.writeFileSync(stalePath, 'old generated file');
 
     const manifestPath = path.join(root, '.issue-flow/install-manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    manifest.files['.agentrix/plugins/issue-flow/stale.txt'] = {
+    manifest.files['.issue-flow/plugin/stale.txt'] = {
       source: 'old/stale.txt',
       mode: 'managed',
       sha256: require('node:crypto').createHash('sha256').update('old generated file').digest('hex'),
@@ -522,7 +522,7 @@ test('bootstrap removes unmodified stale files tracked by the manifest', () => {
     assert.equal(removed.action, 'removed');
     assert.equal(fs.existsSync(stalePath), false);
     const nextManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.equal(nextManifest.files['.agentrix/plugins/issue-flow/stale.txt'], undefined);
+    assert.equal(nextManifest.files['.issue-flow/plugin/stale.txt'], undefined);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -531,14 +531,14 @@ test('bootstrap removes unmodified stale files tracked by the manifest', () => {
 test('bootstrap force removes stale plugin files when installing from source', () => {
   const root = makeTempRoot();
   try {
-    const stalePackage = path.join(root, '.agentrix/plugins/issue-flow/package.json');
+    const stalePackage = path.join(root, '.issue-flow/plugin/package.json');
     fs.mkdirSync(path.dirname(stalePackage), { recursive: true });
     fs.writeFileSync(stalePackage, '{}');
 
     installGithub({ cwd: root, force: true });
     assert.equal(fs.existsSync(stalePackage), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/.claude-plugin')), false);
-    assert.equal(fs.existsSync(path.join(root, '.agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs')), true);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/.claude-plugin')), false);
+    assert.equal(fs.existsSync(path.join(root, '.issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs')), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -617,7 +617,7 @@ test('gitlab bootstrap writes include snippet and Agentrix config convention pat
     assert.match(gitlabWorkflow, /ISSUE_FLOW_REVIEW_ENABLED =~ \/\^\(true\|1\)\$\//);
     assert.match(gitlabWorkflow, /GITLAB_BRIDGE_EVENT_ACTION == "ready_for_review"/);
     assert.match(gitlabWorkflow, /git fetch origin "\$\{CI_DEFAULT_BRANCH:-main\}" --depth 1/);
-    assert.match(gitlabWorkflow, /git checkout FETCH_HEAD -- \.agentrix\/plugins\/issue-flow \.issue-flow/);
+    assert.match(gitlabWorkflow, /git checkout FETCH_HEAD -- \.issue-flow/);
     assert.match(gitlabWorkflow, /--pr-number "\$GITLAB_BRIDGE_PR_NUMBER"/);
     assert.match(gitlabWorkflow, /dispatch\.cjs review/);
     assert.match(gitlabWorkflow, /issue-flow-review-comment:/);

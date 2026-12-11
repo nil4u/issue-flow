@@ -35,7 +35,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
 
       - name: Setup Node.js
@@ -55,7 +55,7 @@ jobs:
           ISSUE_FLOW_REVIEW_ENABLED: ${{ vars.ISSUE_FLOW_REVIEW_ENABLED }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs review --pr-number "${{ inputs.pr_number }}"
+            node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs review --pr-number "${{ inputs.pr_number }}"
           else
-            node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs review --event "$GITHUB_EVENT_PATH"
+            node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs review --event "$GITHUB_EVENT_PATH"
           fi

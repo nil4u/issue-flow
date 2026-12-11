@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
       - uses: actions/setup-node@v4
         with:
@@ -26,4 +26,4 @@ jobs:
       - name: Sync branch milestone
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .agentrix/plugins/issue-flow/skills/issue-flow/cli.cjs milestone sync --event "$GITHUB_EVENT_PATH"
+        run: node .issue-flow/plugin/skills/issue-flow/cli.cjs milestone sync --event "$GITHUB_EVENT_PATH"

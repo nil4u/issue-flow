@@ -23,7 +23,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref }}
           fetch-depth: 1
           sparse-checkout: |
-            .agentrix/plugins/issue-flow
+            .issue-flow/plugin
             .issue-flow
 
       - name: Setup Node.js
@@ -41,4 +41,4 @@ jobs:
           AGENTRIX_RUNNER_ID: ${{ vars.AGENTRIX_RUNNER_ID }}
           AGENTRIX_ISSUE_FLOW_AGENT: ${{ vars.AGENTRIX_ISSUE_FLOW_AGENT }}
           ISSUE_FLOW_AUTO_DEFAULT: ${{ vars.ISSUE_FLOW_AUTO_DEFAULT }}
-        run: node .agentrix/plugins/issue-flow/skills/issue-flow/scripts/dispatch.cjs pr-merged --event "$GITHUB_EVENT_PATH"
+        run: node .issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs pr-merged --event "$GITHUB_EVENT_PATH"

@@ -14,7 +14,7 @@ description: 分析 Issue Flow 某个阶段为何需要多轮人工介入，依�
 执行一次脚本，获取来源 Issue 整个生命周期的 Task：
 
 ```bash
-node .agentrix/plugins/issue-flow/skills/automation-optimizer/scripts/task-context.cjs \
+node .issue-flow/plugin/skills/automation-optimizer/scripts/task-context.cjs \
   --issue <来源 Issue 编号>
 ```
 
