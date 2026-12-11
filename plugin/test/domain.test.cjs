@@ -4,7 +4,8 @@ const test = require('node:test');
 const domain = require('../domain/index.cjs');
 
 test('domain owns managed label parsing and replacement', () => {
-  assert.equal(domain.issueFlow(['type::feature', 'flow::plan']), 'plan');
+  assert.equal(domain.issueFlow(['type::feature', 'flow::plan']), '');
+  assert.equal(domain.issueFlow(['type::feature', 'flow::build']), 'build');
   assert.deepEqual(domain.applyManagedLabels(
     ['type::feature', 'flow::plan', 'automation::build'],
     { flow: 'flow::build' }
@@ -30,7 +31,7 @@ test('domain owns plan merge transitions and optimization terminal state', () =>
     artifact: 'decision', format: 'json', issueNumber: 42, branch: '42-login/plan', commit: 'abc123', path: '.issue-flow/issues/42/decision.json.isv',
   });
   assert.deepEqual(domain.resolveMergedPullRequestTransition(['mr-by::plan'], { body }), {
-    kind: 'decision', flow: 'flow::plan', label: 'mr-by::plan', artifact: 'decision', format: 'json',
+    kind: 'decision', flow: 'flow::clarify', label: 'mr-by::plan', artifact: 'decision', format: 'json',
   });
   assert.equal(domain.allOptimizationProposalsTerminal([
     { kind: 'project-change', state: 'completed' },

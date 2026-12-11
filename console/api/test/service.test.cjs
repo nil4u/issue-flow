@@ -1251,14 +1251,14 @@ test('git events project issue snapshots and flow spans', async () => {
     assert.equal(spans[0].enteredAt, '2026-07-01T01:00:00.000Z');
     assert.equal(spans[0].exitedAt, '');
 
-    const planned = await store.createGitEvent({
+    const building = await store.createGitEvent({
       ...common,
-      deliveryId: 'issue-delivery-plan',
+      deliveryId: 'issue-delivery-build',
       action: 'labeled',
       payload: {
         object_kind: 'issue',
         project: { id: 42, path_with_namespace: 'team/app' },
-        labels: [{ title: 'flow::plan' }, { title: 'type::bug' }],
+        labels: [{ title: 'flow::build' }, { title: 'type::bug' }],
         object_attributes: {
           id: 100,
           iid: 7,
@@ -1268,15 +1268,15 @@ test('git events project issue snapshots and flow spans', async () => {
           updated_at: '2026-07-01T02:00:00.000Z',
         },
       },
-      normalizedEvents: [{ eventName: 'issues', eventAction: 'labeled', label: { name: 'flow::plan' } }],
+      normalizedEvents: [{ eventName: 'issues', eventAction: 'labeled', label: { name: 'flow::build' } }],
     });
-    await applyGitEventToIssueFacts(store, planned);
+    await applyGitEventToIssueFacts(store, building);
 
     spans = await store.listIssueSpans(createdRepo.repo.id, '100');
     assert.equal(spans.length, 2);
     assert.equal(spans[0].flow, 'triage');
     assert.equal(spans[0].exitedAt, '2026-07-01T02:00:00.000Z');
-    assert.equal(spans[1].flow, 'plan');
+    assert.equal(spans[1].flow, 'build');
     assert.equal(spans[1].enteredAt, '2026-07-01T02:00:00.000Z');
     assert.equal(spans[1].exitedAt, '');
 
@@ -1287,7 +1287,7 @@ test('git events project issue snapshots and flow spans', async () => {
       payload: {
         object_kind: 'issue',
         project: { id: 42, path_with_namespace: 'team/app' },
-        labels: [{ title: 'flow::plan' }, { title: 'type::bug' }],
+        labels: [{ title: 'flow::build' }, { title: 'type::bug' }],
         object_attributes: {
           id: 100,
           iid: 7,
@@ -1412,7 +1412,7 @@ test('GitLab issue snapshot sync imports current issues and open flow spans', as
           iid: 9,
           title: 'Existing issue',
           state: 'opened',
-          labels: ['flow::build', 'type::feature', 'priority::p2', 'size::L', 'automation::plan'],
+          labels: ['flow::build', 'type::feature', 'priority::p2', 'size::L', 'automation::build'],
           description: '<!-- issue-flow:source source_task_id=task-from-rest-snapshot source_runtime=agentrix -->',
           created_at: '2026-07-01T04:00:00.000Z',
           updated_at: '2026-07-01T05:00:00.000Z',
@@ -1473,7 +1473,7 @@ test('GitLab issue snapshot sync imports current issues and open flow spans', as
     assert.equal(issues[0].type, 'feature');
     assert.equal(issues[0].priority, 'P2');
     assert.equal(issues[0].size, 'L');
-    assert.equal(issues[0].automation, 'plan');
+    assert.equal(issues[0].automation, 'build');
     assert.equal(issues[0].createdByTaskId, 'task-from-rest-snapshot');
     assert.equal(issues[1].closedAt, '2026-07-01T06:00:00.000Z');
     assert.equal(issues[1].state, 'closed');

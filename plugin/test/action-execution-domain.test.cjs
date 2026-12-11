@@ -10,7 +10,7 @@ function configuration() {
 test('runtime and public domain share validation and enums', () => {
   assert.equal(runtime.validateActionExecutionConfig, domain.validateActionExecutionConfig);
   assert.equal(runtime.REASONING_EFFORTS, domain.REASONING_EFFORTS);
-  assert.deepEqual(domain.ACTION_NAMES, ['defaults', 'triage', 'plan', 'build', 'review', 'general']);
+  assert.deepEqual(domain.ACTION_NAMES, ['defaults', 'triage', 'build', 'review', 'general']);
   const config = configuration();
   const snapshot = domain.actionExecutionSnapshot(config);
   assert.deepEqual(snapshot.preview.build.agent, { value: 'codex', source: 'defaults' });
@@ -52,7 +52,7 @@ test('invalid source and request configurations are rejected', () => {
 test('legacy configurations inherit without requiring action configuration or rewriting on no-op', () => {
   for (const config of [{}, { agentrix: null }, { agentrix: { promptsDir: '.issue-flow/prompts', planRootDir: '.issue-flow/issues' } }, { agentrix: { actions: null } }]) {
     const snapshot = domain.actionExecutionSnapshot(config);
-    assert.equal(Object.keys(snapshot.explicit).length, 6);
+    assert.equal(Object.keys(snapshot.explicit).length, 5);
     assert.deepEqual(snapshot.explicit.build, {});
     assert.deepEqual(snapshot.preview.build.agent, { source: 'runtime' });
     assert.deepEqual(domain.mergeActionExecution(config, snapshot.explicit), config);

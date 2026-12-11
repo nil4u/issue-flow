@@ -271,38 +271,34 @@ test('agentrix command logging shell-quotes args and redacts api key', () => {
   assert.doesNotMatch(command, /sk-secret-value/);
 });
 
-test('agentrix prompt falls back to built-in defaults and injects fixed plan conventions', () => {
+test('agentrix prompt falls back to built-in defaults and injects build context', () => {
   const prompt = agentrix.composeActionPrompt(
-    'plan',
+    'build',
     {
       number: 42,
       state: 'open',
-      labels: ['status::active', 'type::bug', 'flow::plan', 'automation::plan', 'priority::p2'],
+      labels: ['status::active', 'type::bug', 'flow::build', 'automation::build', 'priority::p2'],
       title: 'Broken login',
       body: 'Cannot log in.',
     },
     {},
     {
-      planRootDir: '.work/items',
       promptsDir: path.join(os.tmpdir(), `issue-flow-missing-prompts-${process.pid}`),
     }
   );
 
-  assert.match(prompt, /针对当前 bug 产出根因与修复方案/);
-  assert.match(prompt, /<output_context>/);
-  assert.match(prompt, /Plan output file: `\.work\/items\/42-broken-login\/plan\/001-root-cause-and-fix\.md`/);
-  assert.match(prompt, /Working branch: `42-broken-login\/plan`/);
-  assert.match(prompt, /PR body 写入仓库外临时文件/);
+  assert.match(prompt, /Body:\nCannot log in\./);
+  assert.doesNotMatch(prompt, /<output_context>/);
+  assert.match(prompt, /Working branch: `42-broken-login\/build`/);
   assert.match(prompt, /issue-flow pr submit/);
-  assert.match(prompt, /不要加入 git/);
   assertRequiredSkill(prompt);
   assert.match(prompt, /<task_input>/);
   assert.match(prompt, /<repository_context>/);
   assert.match(prompt, /^Labels: type::bug, priority::p2$/m);
   assert.doesNotMatch(prompt, /^State: open$/m);
   assert.doesNotMatch(prompt, /^Labels: .*status::active/m);
-  assert.doesNotMatch(prompt, /^Labels: .*flow::plan/m);
-  assert.doesNotMatch(prompt, /^Labels: .*automation::plan/m);
+  assert.doesNotMatch(prompt, /^Labels: .*flow::build/m);
+  assert.doesNotMatch(prompt, /^Labels: .*automation::build/m);
   assert.doesNotMatch(prompt, /Agentrix Issue-Flow Paths/);
   assert.doesNotMatch(prompt, /Prompt override directory/);
   assert.doesNotMatch(prompt, /Template override directory/);
@@ -317,7 +313,6 @@ test('docs prompts use a dedicated no-plan build contract with executable conten
     body: 'Update the command reference.',
   };
   const triagePrompt = agentrix.composeActionPrompt('triage', issue);
-  const planPrompt = agentrix.composeActionPrompt('plan', issue, {}, { planRootDir: '.issue-flow/issues' });
   const buildPrompt = agentrix.composeActionPrompt('build', { ...issue, labels: ['type::docs', 'flow::build', 'size::S'] });
   const docsTemplate = fs.readFileSync(
     path.resolve(__dirname, '../skills/issue-flow/assets/agentrix/runtime/templates/type-docs.md'),
@@ -364,43 +359,10 @@ test('docs build prompt ignores stale plan artifacts and injects the full issue'
   }
 });
 
-test('agentrix plan prompt enables visual artifacts only with the issue feature label', () => {
-  const prompt = agentrix.composeActionPrompt('plan', {
-    number: 42,
-    labels: ['type::bug', 'size::M', 'feature:visual-plan:on'],
-    title: 'Broken login',
-    body: 'Cannot log in.',
-  }, {}, { planRootDir: '.issue-flow/issues' });
-
-  assert.match(prompt, /Decision 或根因修复 Visual Plan/);
-  assert.match(prompt, /Plan output JSON: `\.issue-flow\/issues\/42-broken-login\/plan\/data\/plan\.json\.isv`/);
-  const visualBriefPath = path.join(os.tmpdir(), 'issue-flow', 'visual-plan', '42-broken-login', 'visual-brief.md').replace(/\\/g, '/');
-  assert.equal(prompt.includes(`Temporary visual brief (do not commit): \`${visualBriefPath}\``), true);
-  assert.doesNotMatch(prompt, /plan\/data\/visual-brief\.md/);
-  assert.match(prompt, /--artifact decision/);
-  assert.match(prompt, /--artifact plan/);
-  assert.doesNotMatch(prompt, /PR body:/);
-  assert.match(prompt, /skills\/vision-plan\/SKILL\.md`/);
-  assert.match(prompt, /<output_context>/);
-  assert.match(prompt, /Working branch: `42-broken-login\/plan`/);
+test('agentrix exposes only the supported runtime actions', () => {
+  assert.deepEqual(agentrix.SUPPORTED_ACTIONS, ['triage', 'build', 'general', 'review']);
 });
 
-test('agentrix optimization plan uses its JSON protocol and loads only the optimizer skill', () => {
-  const prompt = agentrix.composeActionPrompt('plan', {
-    number: 42,
-    labels: ['type::optimization', 'size::M', 'feature:visual-plan:on'],
-    title: 'Optimize Plan automation',
-    body: 'Source issue: #17\nPhase: plan',
-  }, {}, { planRootDir: '.issue-flow/issues' });
-
-  assert.match(prompt, /skills\/automation-optimizer\/SKILL\.md`/);
-  assert.doesNotMatch(prompt, /skills\/vision-plan\/SKILL\.md`/);
-  assert.match(prompt, /Optimization output JSON: `\.issue-flow\/issues\/42-optimize-plan-automation\/plan\/data\/optimization-data\.json`/);
-  assert.match(prompt, /--artifact optimization/);
-  assert.match(prompt, /项目级执行规范统一写入 `\.issue-flow\/instructions\.md`/);
-  assert.match(prompt, /除该文件外，不得生成修改 `\.issue-flow\/` 下任何文件的方案/);
-  assert.doesNotMatch(prompt, /Plan template:/);
-});
 
 test('agentrix action prompt uses full issue input when no plan files exist', () => {
   withTemporaryEnv({ AGENTRIX_BASE_REF: 'ignored-main' }, () => {
@@ -433,7 +395,7 @@ test('agentrix action prompt uses full issue input when no plan files exist', ()
   });
 });
 
-test('agentrix build prompt provides only the visual plan JSON path', () => {
+test('agentrix build prompt reads the issue even with legacy plan artifacts', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'issue-flow-visual-build-'));
   try {
     const planDir = path.join(root, '42-add-export-button', 'plan');
@@ -447,13 +409,14 @@ test('agentrix build prompt provides only the visual plan JSON path', () => {
       title: 'Add export button',
       body: 'Add CSV export.',
     }, {}, { planRootDir: root });
-    assert.match(visualPrompt, /plan\/data\/plan\.json\.isv/);
+    assert.doesNotMatch(visualPrompt, /plan\/data\/plan\.json\.isv/);
     assert.doesNotMatch(visualPrompt, /\*\*Core outcome\*\*: Add export/);
     assert.doesNotMatch(visualPrompt, /visual-brief\.md/);
     assert.doesNotMatch(visualPrompt, /not parsed by runtime/);
     assert.doesNotMatch(visualPrompt, /001-implementation\.md/);
-    assert.doesNotMatch(visualPrompt, /Body:\nAdd CSV export\./);
-    assert.match(visualPrompt, /Source issue: #42 — Add export button/);
+    assert.match(visualPrompt, /Body:\nAdd CSV export\./);
+    assert.match(visualPrompt, /^Issue number: #42$/m);
+    assert.match(visualPrompt, /^Title: Add export button$/m);
 
     const markdownPrompt = agentrix.composeActionPrompt('build', {
       number: 42,
@@ -461,9 +424,9 @@ test('agentrix build prompt provides only the visual plan JSON path', () => {
       title: 'Add export button',
       body: 'Add CSV export.',
     }, {}, { planRootDir: root });
-    assert.match(markdownPrompt, /001-implementation\.md/);
+    assert.doesNotMatch(markdownPrompt, /001-implementation\.md/);
     assert.doesNotMatch(markdownPrompt, /plan-data\.json/);
-    assert.doesNotMatch(markdownPrompt, /Body:\nAdd CSV export\./);
+    assert.match(markdownPrompt, /Body:\nAdd CSV export\./);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -810,20 +773,23 @@ test('agentrix extracts only resumable issue tasks from task comments', () => {
   const taskComment = {
     id: 300,
     html_url: 'https://github.com/example/platform/issues/42#issuecomment-300',
-    body: agentrix.buildTaskComment('plan', {
+    body: agentrix.buildTaskComment('build', {
       status: 'queued',
-      runId: 'task-plan',
-      detailUrl: 'https://agentrix.example/tasks/task-plan',
+      runId: 'task-build',
+      detailUrl: 'https://agentrix.example/tasks/task-build',
     }),
   };
 
   assert.deepEqual(agentrix.extractIssueTaskFromTaskComment(taskComment), {
-    action: 'plan',
-    taskId: 'task-plan',
+    action: 'build',
+    taskId: 'task-build',
     commentId: '300',
     commentUrl: 'https://github.com/example/platform/issues/42#issuecomment-300',
-    detailUrl: 'https://agentrix.example/tasks/task-plan',
+    detailUrl: 'https://agentrix.example/tasks/task-build',
   });
+  assert.equal(agentrix.extractIssueTaskFromTaskComment(agentrix.buildTaskComment('plan', {
+    status: 'queued', runId: 'legacy-plan',
+  })), undefined);
   assert.equal(
     agentrix.extractIssueTaskFromTaskComment(agentrix.buildTaskComment('triage', { status: 'starting' })),
     undefined

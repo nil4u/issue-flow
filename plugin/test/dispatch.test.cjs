@@ -839,46 +839,30 @@ test('dispatch auto skips non-routing labeled events', async () => {
   });
 });
 
-test('dispatch auto does not create a second Plan task after Decision approval', async () => {
-  const originalList = providers.github.listIssueComments;
-  providers.github.listIssueComments = async () => [{
-    id: 300,
-    body: agentrix.buildTaskComment('plan', {
-      status: 'queued',
-      runId: 'task-plan-42',
-      detailUrl: 'https://agentrix.example/tasks/task-plan-42',
-    }),
-  }];
-
-  try {
-    const result = await runAuto(
-      { dryRun: true, autoDefault: 'plan' },
-      {
-        payload: {
-          action: 'labeled',
-          label: { name: 'flow::plan' },
-          issue: {
-            number: 42,
-            state: 'open',
-            labels: [
-              { name: 'status::active' },
-              { name: 'flow::plan' },
-              { name: 'feature:visual-plan:on' },
-              { name: 'automation::plan' },
-              { name: 'size::M' },
-            ],
-          },
-          repository: { full_name: 'example/platform' },
+test('dispatch auto skips legacy Plan events', async () => {
+  const result = await runAuto(
+    { dryRun: true, autoDefault: 'build' },
+    {
+      payload: {
+        action: 'labeled',
+        label: { name: 'flow::plan' },
+        issue: {
+          number: 42,
+          state: 'open',
+          labels: [
+            { name: 'status::active' },
+            { name: 'flow::plan' },
+            { name: 'automation::plan' },
+            { name: 'size::M' },
+          ],
         },
-      }
-    );
+        repository: { full_name: 'example/platform' },
+      },
+    },
+  );
 
-    assert.equal(result.action, 'skipped');
-    assert.equal(result.reason, 'decision_review_resumes_original_task');
-    assert.equal(result.taskId, 'task-plan-42');
-  } finally {
-    providers.github.listIssueComments = originalList;
-  }
+  assert.equal(result.action, 'skipped');
+  assert.equal(result.reason, 'unsupported_flow');
 });
 
 test('dispatch auto blocks conflicting size labels before runtime starts', async () => {
@@ -925,7 +909,7 @@ test('dispatch resume blocks conflicting size labels before runtime starts', asy
           state: 'open',
           labels: [
             { name: 'status::active' },
-            { name: 'flow::plan' },
+            { name: 'flow::build' },
             { name: 'size::S' },
             { name: 'size::M' },
           ],
@@ -1036,7 +1020,7 @@ test('dispatch Decision merge resumes the original Plan task', async () => {
     });
 
     assert.equal(result.transition.kind, 'decision');
-    assert.equal(result.transition.flow, 'flow::plan');
+    assert.equal(result.transition.flow, 'flow::clarify');
     assert.equal(result.transition.taskId, 'task-plan-42');
     assert.equal(result.autoResume.action, 'task_resume');
     assert.equal(result.autoResume.result.status, 'dry-run');

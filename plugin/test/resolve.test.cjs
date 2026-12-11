@@ -30,7 +30,8 @@ test('mention extraction handles mention without instruction', () => {
 });
 
 test('automation levels normalize labels and choose the highest enabled level', () => {
-  assert.equal(normalizeAutomationLevel('automation::PLAN'), 'plan');
+  assert.equal(normalizeAutomationLevel('automation::BUILD'), 'build');
+  assert.throws(() => normalizeAutomationLevel('automation::plan'), /off, triage, build/);
   assert.equal(maxAutomationLevel('triage', 'automation::build'), 'build');
 });
 
@@ -38,18 +39,18 @@ test('automation decision uses issue automation label when present', () => {
   assert.deepEqual(
     resolveAutomationDecision(
       {
-        labels: ['status::active', 'flow::plan', 'automation::plan'],
+        labels: ['status::active', 'flow::build', 'automation::build'],
       },
       { autoDefault: 'triage' }
     ),
     {
       shouldRun: true,
-      action: 'plan',
-      flowLabel: 'flow::plan',
-      automationLabel: 'automation::plan',
+      action: 'build',
+      flowLabel: 'flow::build',
+      automationLabel: 'automation::build',
       repoDefaultLevel: 'triage',
-      issueAutomationLevel: 'plan',
-      effectiveLevel: 'plan',
+      issueAutomationLevel: 'build',
+      effectiveLevel: 'build',
     }
   );
 });
@@ -58,18 +59,18 @@ test('automation decision uses repo default when issue automation label is absen
   assert.deepEqual(
     resolveAutomationDecision(
       {
-        labels: ['status::active', 'flow::plan'],
+        labels: ['status::active', 'flow::build'],
       },
-      { autoDefault: 'plan' }
+      { autoDefault: 'build' }
     ),
     {
       shouldRun: true,
-      action: 'plan',
-      flowLabel: 'flow::plan',
+      action: 'build',
+      flowLabel: 'flow::build',
       automationLabel: undefined,
-      repoDefaultLevel: 'plan',
+      repoDefaultLevel: 'build',
       issueAutomationLevel: 'off',
-      effectiveLevel: 'plan',
+      effectiveLevel: 'build',
     }
   );
 });
@@ -78,7 +79,7 @@ test('automation decision lets issue automation label lower repo default', () =>
   assert.deepEqual(
     resolveAutomationDecision(
       {
-        labels: ['status::active', 'flow::build', 'automation::plan'],
+        labels: ['status::active', 'flow::build', 'automation::triage'],
       },
       { autoDefault: 'build' }
     ),
@@ -87,10 +88,10 @@ test('automation decision lets issue automation label lower repo default', () =>
       reason: 'automation_level_too_low',
       action: 'build',
       flowLabel: 'flow::build',
-      automationLabel: 'automation::plan',
+      automationLabel: 'automation::triage',
       repoDefaultLevel: 'build',
-      issueAutomationLevel: 'plan',
-      effectiveLevel: 'plan',
+      issueAutomationLevel: 'triage',
+      effectiveLevel: 'triage',
     }
   );
 });
@@ -136,7 +137,7 @@ test('automation decision skips when effective level is below current flow', () 
   assert.deepEqual(
     resolveAutomationDecision(
       {
-        labels: ['status::active', 'flow::build', 'automation::plan'],
+        labels: ['status::active', 'flow::build'],
       },
       { autoDefault: 'triage' }
     ),
@@ -145,10 +146,10 @@ test('automation decision skips when effective level is below current flow', () 
       reason: 'automation_level_too_low',
       action: 'build',
       flowLabel: 'flow::build',
-      automationLabel: 'automation::plan',
+      automationLabel: undefined,
       repoDefaultLevel: 'triage',
-      issueAutomationLevel: 'plan',
-      effectiveLevel: 'plan',
+      issueAutomationLevel: 'off',
+      effectiveLevel: 'triage',
     }
   );
 });
@@ -174,28 +175,28 @@ test('automation decision runs build when manual automation label allows current
   );
 });
 
-test('automation decision allows plan and build with one size label', () => {
+test('automation decision allows build with one size label', () => {
   assert.deepEqual(
     resolveAutomationDecision(
       {
         state: 'open',
-        labels: ['status::active', 'flow::plan', 'automation::plan', 'size::M'],
+        labels: ['status::active', 'flow::build', 'automation::build', 'size::M'],
       },
       { autoDefault: 'triage' }
     ),
     {
       shouldRun: true,
-      action: 'plan',
-      flowLabel: 'flow::plan',
-      automationLabel: 'automation::plan',
+      action: 'build',
+      flowLabel: 'flow::build',
+      automationLabel: 'automation::build',
       repoDefaultLevel: 'triage',
-      issueAutomationLevel: 'plan',
-      effectiveLevel: 'plan',
+      issueAutomationLevel: 'build',
+      effectiveLevel: 'build',
     }
   );
 });
 
-test('automation decision blocks plan and build when size labels conflict', () => {
+test('automation decision blocks build when size labels conflict', () => {
   const decision = resolveAutomationDecision(
     {
       state: 'open',
@@ -211,7 +212,7 @@ test('automation decision blocks plan and build when size labels conflict', () =
   assert.doesNotMatch(decision.reason, /multiple_size_labels/);
 });
 
-test('automation decision blocks plan and build when size label is not managed', () => {
+test('automation decision blocks build when size label is not managed', () => {
   const decision = resolveAutomationDecision(
     {
       state: 'open',
@@ -287,7 +288,7 @@ test('automation decision uses the highest manual automation label when labels c
     resolveAutomationDecision(
       {
         state: 'open',
-        labels: ['status::active', 'flow::build', 'automation::plan', 'automation::build'],
+        labels: ['status::active', 'flow::build', 'automation::triage', 'automation::build'],
       },
       { autoDefault: 'triage' }
     ),

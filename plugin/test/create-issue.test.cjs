@@ -94,10 +94,12 @@ test('create issue label collection validates managed labels', () => {
     ['type::feature', 'status::active', 'flow::build', 'automation::off', 'priority::p2', 'size::S', 'area::api']
   );
 
-  assert.throws(() => collectCreateLabels({ flow: 'flow::review' }), /flow must be one of:/);
+  for (const flow of ['flow::review', 'flow::plan']) {
+    assert.throws(() => collectCreateLabels({ flow }), /flow must be one of:/);
+  }
   assert.throws(
-    () => collectCreateLabels({ labels: ['flow::plan'] }),
-    /flow::plan is a managed label\. Use --flow flow::plan instead of --label\./
+    () => collectCreateLabels({ labels: ['flow::build'] }),
+    /flow::build is a managed label\. Use --flow flow::build instead of --label\./
   );
   assert.throws(
     () => collectCreateLabels({ labels: ['size::S'] }),
@@ -110,9 +112,9 @@ test('create issue label collection validates managed labels', () => {
   );
 });
 
-test('create issue requires size when creating directly into plan or build', () => {
+test('create issue requires size when creating directly into build', () => {
   assert.throws(
-    () => validateCreateSizeGate(['status::active', 'flow::plan'], { flow: 'flow::plan' }),
+    () => validateCreateSizeGate(['status::active', 'flow::build'], { flow: 'flow::build' }),
     /requires --size size::<value>/
   );
   assert.throws(

@@ -74,7 +74,7 @@ test('optimization artifact validates independent executable proposals', () => {
   assert.equal(validateOptimizationArtifact(data), data)
   assert.throws(() => validateOptimizationArtifact({ ...data, currentContext: 'not allowed' }), /unsupported fields: currentContext/)
   assert.throws(() => validateOptimizationArtifact({ ...data, target: { ...data.target, cause: ['Task task-123 sequence 9 missed the requirement'] } }), /must not contain Task IDs/)
-  assert.throws(() => validateOptimizationArtifact({ ...data, proposals: [{ ...data.proposals[0], issue: { ...data.proposals[0].issue, flow: 'flow::plan' } }] }), /type::docs must use flow::build/)
+  assert.throws(() => validateOptimizationArtifact({ ...data, proposals: [{ ...data.proposals[0], issue: { ...data.proposals[0].issue, flow: 'flow::plan' } }] }), /invalid project issue flow/)
   assert.throws(() => validateOptimizationArtifact({ ...data, proposals: [{ ...data.proposals[0], issue: { ...data.proposals[0].issue, labels: ['status::done'] } }] }), /cannot contain managed label/)
   assert.throws(() => validateOptimizationArtifact({ ...data, proposals: [{ ...data.proposals[0], kind: 'issue-flow-feedback' }] }), /must use type::bug/)
   assert.equal(validateOptimizationArtifact({
@@ -359,7 +359,7 @@ test('decision requirements distinguish approval and choice items', () => {
   ])
 })
 
-test('approved Decision comments on the open MR and advances the issue without merging', async (t) => {
+test('approved Decision comments on the open MR and keeps the issue in clarification without merging', async (t) => {
   const originalFetch = global.fetch
   t.after(() => { global.fetch = originalFetch })
   const requests = []
@@ -427,10 +427,10 @@ test('approved Decision comments on the open MR and advances the issue without m
   })
 
   assert.equal(result.status, 'approved')
-  assert.equal(result.flow, 'flow::plan')
+  assert.equal(result.flow, 'flow::clarify')
   assert.equal(requests.some((request) => request.url.endsWith('/merge_requests/11/merge')), false)
   const labelUpdate = requests.find((request) => request.url.endsWith('/issues/42') && request.options.method === 'PUT')
-  assert.deepEqual(JSON.parse(labelUpdate.options.body), { labels: 'type::feature,flow::plan' })
+  assert.deepEqual(JSON.parse(labelUpdate.options.body), { labels: 'type::feature,flow::clarify' })
   const comment = requests.find((request) => request.url.endsWith('/merge_requests/11/notes'))
   assert.match(JSON.parse(comment.options.body).body, /## Decision Review/)
   assert.match(JSON.parse(comment.options.body).body, /Status: \*\*approved\*\*/)

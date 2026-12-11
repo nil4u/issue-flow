@@ -47,7 +47,7 @@ test('triage can apply an explicit milestone without running-task guards', async
   }
 });
 
-test('issue apply requires an explicit milestone only when entering plan or build with candidates', async () => {
+test('issue apply requires an explicit milestone only when entering build with candidates', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'issue-flow-apply-milestone-guard-'));
   const config = path.join(dir, 'config.json');
   fs.writeFileSync(config, JSON.stringify({ milestone: { enabled: true } }), 'utf8');
@@ -81,12 +81,10 @@ test('issue apply requires an explicit milestone only when entering plan or buil
       ),
       { changed: false },
     );
-    for (const flow of ['flow::plan', 'flow::build']) {
-      await assert.rejects(
-        applyIssueMilestone({ number: 42 }, provider, {}, { config }, {}, { flow }),
-        /Ask the user to choose one of: release\/0721, integration\/search, none/,
-      );
-    }
+    await assert.rejects(
+      applyIssueMilestone({ number: 42 }, provider, {}, { config }, {}, { flow: 'flow::build' }),
+      /Ask the user to choose one of: release\/0721, integration\/search, none/,
+    );
     provider.listMilestones = async () => [];
     assert.deepEqual(
       await applyIssueMilestone(
@@ -119,13 +117,11 @@ test('catalog covers issue and PR/MR managed labels with stable metadata', () =>
       'status::drop',
       'status::suspend',
       'flow::triage',
-      'flow::plan',
       'flow::build',
       'flow::clarify',
       'flow::approve',
       'feature:visual-plan:on',
       'automation::off',
-      'automation::plan',
       'automation::build',
       'optimization::analyzing',
       'optimization::analyzed',
@@ -168,8 +164,8 @@ test('catalog exposes lookup by label name', () => {
 
 test('apply script accepts explicit automation opt-out', () => {
   assert.throws(
-    () => collectDesiredLabels({ automation: 'automation::triage' }),
-    /automation must be one of: automation::off, automation::plan, automation::build/
+    () => collectDesiredLabels({ automation: 'automation::plan' }),
+    /automation must be one of: automation::off, automation::build/
   );
   assert.deepEqual(collectDesiredLabels({ automation: 'automation::off' }), { automation: 'automation::off' });
 });
@@ -212,7 +208,7 @@ test('apply script accepts and validates size labels', () => {
 test('apply script rejects review as an issue flow label', () => {
   assert.throws(
     () => collectDesiredLabels({ flow: 'flow::review' }),
-    /flow must be one of: flow::triage, flow::plan, flow::build, flow::clarify, flow::approve/
+    /flow must be one of: flow::triage, flow::build, flow::clarify, flow::approve/
   );
 });
 
@@ -220,10 +216,10 @@ test('managed label changes remove only selected conflicting prefixes', () => {
   assert.deepEqual(
     computeLabelChanges(
       ['type::bug', 'status::active', 'priority::p3', 'automation::build', 'unmanaged'],
-      { type: 'type::feature', priority: 'priority::p2', automation: 'automation::plan' }
+      { type: 'type::feature', priority: 'priority::p2', automation: 'automation::off' }
     ),
     {
-      labelsToAdd: ['type::feature', 'priority::p2', 'automation::plan'],
+      labelsToAdd: ['type::feature', 'priority::p2', 'automation::off'],
       labelsToRemove: ['type::bug', 'priority::p3', 'automation::build'],
     }
   );
@@ -233,10 +229,10 @@ test('managed label changes preserve automation label when no automation update 
   assert.deepEqual(
     computeLabelChanges(
       ['type::bug', 'status::active', 'flow::triage', 'automation::build'],
-      { type: 'type::feature', flow: 'flow::plan' }
+      { type: 'type::feature', flow: 'flow::build' }
     ),
     {
-      labelsToAdd: ['type::feature', 'flow::plan'],
+      labelsToAdd: ['type::feature', 'flow::build'],
       labelsToRemove: ['type::bug', 'flow::triage'],
     }
   );
@@ -254,12 +250,12 @@ test('managed label changes replace only the selected size prefix', () => {
 
 test('clarify flow never updates issue body', () => {
   assert.equal(shouldSkipIssueBodyUpdate({ flow: 'flow::clarify' }), true);
-  assert.equal(shouldSkipIssueBodyUpdate({ flow: 'flow::plan' }), false);
+  assert.equal(shouldSkipIssueBodyUpdate({ flow: 'flow::build' }), false);
 });
 
-test('plan and build flow require exactly one size label in final apply labels', () => {
+test('build flow requires exactly one size label in final apply labels', () => {
   assert.throws(
-    () => validateFlowSizeGate([], { flow: 'flow::plan' }, [], { issueNumber: 123 }),
+    () => validateFlowSizeGate([], { flow: 'flow::build' }, [], { issueNumber: 123 }),
     /needs exactly one size:: label/
   );
   assert.throws(
@@ -271,7 +267,7 @@ test('plan and build flow require exactly one size label in final apply labels',
     { ok: true, label: 'size::S', weight: 1 }
   );
   assert.deepEqual(
-    validateFlowSizeGate(['size::S', 'size::M'], { flow: 'flow::plan', size: 'size::L' }, [], { issueNumber: 123 }),
+    validateFlowSizeGate(['size::S', 'size::M'], { flow: 'flow::build', size: 'size::L' }, [], { issueNumber: 123 }),
     { ok: true, label: 'size::L', weight: 3 }
   );
   assert.equal(validateFlowSizeGate([], { flow: 'flow::triage' }, [], { issueNumber: 123 }), undefined);

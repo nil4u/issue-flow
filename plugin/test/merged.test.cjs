@@ -44,7 +44,7 @@ test('merged PR transition is selected from exactly one source label', () => {
   );
 });
 
-test('merged Decision MR returns to Plan and preserves the original task', () => {
+test('merged Decision MR keeps clarification and preserves the original task', () => {
   const body = [
     '<!-- issue-flow:source-issue=42 -->',
     '<!-- issue-flow:agentrix:task=task-plan-42 -->',
@@ -56,7 +56,7 @@ test('merged Decision MR returns to Plan and preserves the original task', () =>
   assert.deepEqual(resolveMergedPrTransition(['mr-by::plan'], { body }), {
     kind: 'decision',
     label: 'mr-by::plan',
-    flow: 'flow::plan',
+    flow: 'flow::clarify',
     artifact: 'decision',
     format: 'json',
   });
