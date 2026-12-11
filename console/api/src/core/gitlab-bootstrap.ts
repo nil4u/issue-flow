@@ -17,8 +17,9 @@ const gitlabCheckout = {
   id: 'gitlab',
   changeName: 'MR',
   remoteUrl: gitlabRemoteUrl,
-  sparsePaths: ['.gitlab-ci.yml', '.gitlab/**', '.issue-flow/**'],
+  sparsePaths: ['.gitlab-ci.yml', '.gitlab/**', '.issue-flow/**', '.agentrix/plugins/issue-flow/**', '.agentrix/issue-flow/**'],
   paths: ['.gitlab-ci.yml', '.gitlab', '.issue-flow'],
+  migrationPaths: ['.agentrix/plugins/issue-flow', '.agentrix/issue-flow'],
   async createChange(input) {
     const result = await createGitlabMergeRequest({
       ...input,

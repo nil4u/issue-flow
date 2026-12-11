@@ -118,8 +118,16 @@ async function prepareCheckout(context) {
   await tryGit(checkout, ['sparse-checkout', 'init', '--no-cone'], token)
   await tryGit(checkout, ['sparse-checkout', 'set', ...provider.sparsePaths], token)
   await runGit(checkout, ['checkout', targetBranch], token)
+  context.trackedMigrationPaths = await trackedMigrationPaths(checkout, provider.migrationPaths || [], token)
   await runGit(checkout, ['checkout', '-b', sourceBranch], token)
   progress({ id: 'clone', status: 'passed', label: '克隆仓库', detail: `已创建分支 ${sourceBranch}` })
+}
+
+async function trackedMigrationPaths(checkout, paths, token) {
+  if (!paths.length) return []
+  const { stdout } = await runGit(checkout, ['ls-files', '-z', '--', ...paths], token)
+  const tracked = String(stdout || '').split('\0').filter(Boolean)
+  return paths.filter((root) => tracked.some((file) => file === root || file.startsWith(`${root}/`)))
 }
 
 async function applyInstallDecisions({ root, checkout, input, provider, token }) {
@@ -178,7 +186,8 @@ async function publishChange(context, files) {
 async function submitFiles(context) {
   const { checkout, provider, token, targetBranch, sourceBranch, progress } = context
   progress({ id: 'commit', status: 'running', label: '提交变更', detail: '正在提交并推送分支' })
-  await runGit(checkout, ['add', '-A', '--', ...provider.paths], token)
+  const paths = [...provider.paths, ...(context.trackedMigrationPaths || [])]
+  await runGit(checkout, ['add', '-A', '--', ...paths], token)
   const files = gitStatusFiles((await runGit(checkout, ['status', '--porcelain'], token)).stdout)
   if (files.length) return publishChange(context, files)
   progress({ id: 'commit', status: 'passed', label: '提交变更', detail: '没有新的文件变更' })
