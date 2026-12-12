@@ -240,7 +240,7 @@ test('service store creates repositories without repo credential storage', async
     assert.doesNotMatch(stateText, /agentrix-secret-key/);
     assert.equal(created.repo.install, undefined);
     assert.equal(created.repo.webhook.secretFingerprint, '');
-    assert.equal(created.repo.automation.autoDefault, 'triage');
+    assert.equal(created.repo.automation.autoDefault, 'build');
   } finally {
     await store.close();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -767,7 +767,7 @@ test('service store can read manually inserted Git server columns', async () => 
   }
 });
 
-test('user Agentrix defaults return triage until saved', async () => {
+test('user Agentrix defaults return build until saved', async () => {
   const { dir, store } = tempStore();
   try {
     const user = await store.createUser({ displayName: 'Alice' });
@@ -779,7 +779,7 @@ test('user Agentrix defaults return triage until saved', async () => {
     });
 
     assert.equal(result.status, 200);
-    assert.equal(result.body.config.automation.autoDefault, 'triage');
+    assert.equal(result.body.config.automation.autoDefault, 'build');
     assert.equal(result.body.config.automation.agent, 'codex');
     assert.equal(result.body.config.agentrix.baseUrl, 'https://agentrix.xmz.ai');
     assert.equal(result.body.config.agentrix.apiKeyFingerprint, '');
@@ -3429,7 +3429,7 @@ test('GitLab install variables auto-configures writable rows before manual block
     }
     assert.equal(byKey.get('AGENTRIX_API_KEY').value, '*****');
     assert.equal(byKey.get('ISSUE_FLOW_BASE_URL').value, 'https://issue-flow.internal');
-    assert.equal(byKey.get('ISSUE_FLOW_AUTO_DEFAULT').value, 'triage');
+    assert.equal(byKey.get('ISSUE_FLOW_AUTO_DEFAULT').value, 'build');
     assert.equal(byKey.get('ISSUE_FLOW_REVIEW_ENABLED').value, 'false');
     assert.equal(byKey.get('AGENTRIX_RUNNER_ID').status, 'manual_required');
     assert.equal(byKey.get('AGENTRIX_RUNNER_ID').blocker, true);

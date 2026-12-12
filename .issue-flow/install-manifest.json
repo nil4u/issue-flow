@@ -7,7 +7,7 @@
     ".github/workflows/issue-flow-auto.yml": {
       "source": "skills/issue-flow/assets/agentrix/bootstrap/workflows/github/issue-flow-auto.yml",
       "mode": "managed",
-      "sha256": "861e4f85bdc0c54c969353a44f688c2f383d349b3c571f233ffcda74758c8947"
+      "sha256": "4ce38475a79e5b8fcbf60812ed66a2d4608951d178aaf3be81e66d4743413acc"
     },
     ".github/workflows/issue-flow-comment.yml": {
       "source": "skills/issue-flow/assets/agentrix/bootstrap/workflows/github/issue-flow-comment.yml",
@@ -82,7 +82,7 @@
     ".issue-flow/plugin/skills/issue-flow/SKILL.md": {
       "source": "skills/issue-flow/SKILL.md",
       "mode": "managed",
-      "sha256": "119218c3cfc975b043abe9179524f52cb730814344049ae166c405842918184e"
+      "sha256": "2451afba01bdfb5365e0decba0d8939f9f67b6c2a98c832daa57d5a13aa3f81e"
     },
     ".issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/prompts/build-ci-failure.prompt.md": {
       "source": "skills/issue-flow/assets/agentrix/runtime/prompts/build-ci-failure.prompt.md",
@@ -137,7 +137,7 @@
     ".issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/prompts/triage.prompt.md": {
       "source": "skills/issue-flow/assets/agentrix/runtime/prompts/triage.prompt.md",
       "mode": "managed",
-      "sha256": "6e92acbad9c61aca6de1a1b2adc5a38ee8ce3cf2ce2af1b95b47c0f8a1355408"
+      "sha256": "74c3166dc7328ba00cf6abde0b772190c2721f0d4ef63c85a87fc4f974e26def"
     },
     ".issue-flow/plugin/skills/issue-flow/assets/agentrix/runtime/schemas/action-execution.schema.json": {
       "source": "skills/issue-flow/assets/agentrix/runtime/schemas/action-execution.schema.json",
@@ -197,7 +197,7 @@
     ".issue-flow/plugin/skills/issue-flow/references/labels.md": {
       "source": "skills/issue-flow/references/labels.md",
       "mode": "managed",
-      "sha256": "ab0aafa9580bee3cf5f303c85b76420b21624b5ca66c39f5ca207907d3134041"
+      "sha256": "7074e2b7a08fd9df070aa32032bb14ccc30b1079f4aadc54cac50d65505afd20"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/action-execution.cjs": {
       "source": "skills/issue-flow/scripts/action-execution.cjs",
@@ -207,7 +207,7 @@
     ".issue-flow/plugin/skills/issue-flow/scripts/apply.cjs": {
       "source": "skills/issue-flow/scripts/apply.cjs",
       "mode": "managed",
-      "sha256": "7333fb819a4c8981704abe2c140792e004c7097b674c6fb68acffd09964c9d74"
+      "sha256": "78b654a7fe0fd87f6103844349902215d2f2c360cdbdba639f89a5c5d185cf88"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/comment-policy.cjs": {
       "source": "skills/issue-flow/scripts/comment-policy.cjs",
@@ -222,12 +222,12 @@
     ".issue-flow/plugin/skills/issue-flow/scripts/dispatch.cjs": {
       "source": "skills/issue-flow/scripts/dispatch.cjs",
       "mode": "managed",
-      "sha256": "324714d732be8e832603c618681d1f7271c459eacaf3b621879653abc7312a4c"
+      "sha256": "7eeca02510b0bbb2f57244e0537695b6a2362e73d4531c729f1e63dd11b62739"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/events.cjs": {
       "source": "skills/issue-flow/scripts/events.cjs",
       "mode": "managed",
-      "sha256": "0d4f294b704743e84c04ba3d19b0c41f463df15018f403e188176ffa0b3bc6dc"
+      "sha256": "69f628d5d279b62aba859a1e2d25d4d39f53b9d27b0935db4383843d4ed901c7"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/gitlab-ci-include.cjs": {
       "source": "skills/issue-flow/scripts/gitlab-ci-include.cjs",
@@ -282,7 +282,7 @@
     ".issue-flow/plugin/skills/issue-flow/scripts/resolve.cjs": {
       "source": "skills/issue-flow/scripts/resolve.cjs",
       "mode": "managed",
-      "sha256": "692ab56e5c838e27f16124be9fb49a3c4f7f5112735ec46d28fa2946b9e65412"
+      "sha256": "d3ec89c4a73e8df43a701f91e83ca38bafae89bd7dfb34a23a3c91a0a14afae7"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/review.cjs": {
       "source": "skills/issue-flow/scripts/review.cjs",
@@ -297,7 +297,7 @@
     ".issue-flow/plugin/skills/issue-flow/scripts/runtimes/agentrix.cjs": {
       "source": "skills/issue-flow/scripts/runtimes/agentrix.cjs",
       "mode": "managed",
-      "sha256": "dabf682ab6718acf27e23c286fe45c842559db8c55db3a14da3e551a20d3bb5e"
+      "sha256": "e930b2e5e487f16a98196f6fbd937b046037a3e9b1f5897b29d4bf012a1ba48a"
     },
     ".issue-flow/plugin/skills/issue-flow/scripts/submit.cjs": {
       "source": "skills/issue-flow/scripts/submit.cjs",
@@ -377,7 +377,7 @@
     ".issue-flow/prompts/triage.prompt.md": {
       "source": "skills/issue-flow/assets/agentrix/runtime/prompts/triage.prompt.md",
       "mode": "customizable",
-      "sha256": "6e92acbad9c61aca6de1a1b2adc5a38ee8ce3cf2ce2af1b95b47c0f8a1355408"
+      "sha256": "74c3166dc7328ba00cf6abde0b772190c2721f0d4ef63c85a87fc4f974e26def"
     },
     ".issue-flow/templates/README.md": {
       "source": "skills/issue-flow/assets/agentrix/runtime/templates/README.md",

@@ -111,6 +111,7 @@ function mergeRequestProviderAction(action, env = process.env) {
 
 function buildGitlabBridgeIssuePayload(env = process.env, project = buildGitlabBridgeProject(env)) {
   const action = gitlabBridgeValue(env, 'EVENT_ACTION') || '';
+  const labelName = gitlabBridgeValue(env, 'LABEL_NAME');
   const issueNumber = parsePositiveInteger(gitlabBridgeValue(env, 'ISSUE_NUMBER'));
   if (!issueNumber) {
     return undefined;
@@ -129,6 +130,7 @@ function buildGitlabBridgeIssuePayload(env = process.env, project = buildGitlabB
   return {
     event_type: 'issue',
     object_kind: 'issue',
+    ...(action === 'unlabeled' ? { action, label: { name: labelName } } : {}),
     project,
     object_attributes: issue,
     labels: issue.labels,

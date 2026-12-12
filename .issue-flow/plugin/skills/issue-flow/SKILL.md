@@ -60,7 +60,7 @@ issue-flow <resource> <action> [options]
 node .issue-flow/cli.cjs issue get --issue 123
 node .issue-flow/cli.cjs issue create --title "<normalized title>" --body-file <tmp-issue-body-file> \
   --type type::feature --status status::active --flow flow::triage --priority priority::p2 --size size::M [--milestone <title|none>]
-node .issue-flow/cli.cjs issue apply --issue 123 --flow flow::build --automation automation::build --size size::M [--milestone <title|none>]
+node .issue-flow/cli.cjs issue apply --issue 123 --flow flow::build --size size::M [--milestone <title|none>]
 node .issue-flow/cli.cjs issue apply --issue 123 --type type::bug --normalized-body-file <tmp-normalized-body-file>
 node .issue-flow/cli.cjs issue intake --issue 123
 node .issue-flow/cli.cjs issue comments list --issue 123
@@ -107,17 +107,17 @@ node .issue-flow/cli.cjs milestone list
 
 ## 典型 Agent 工作流
 
-### Triage
+### Issue Agent
 
-`flow::`（下一步动作）与 `automation::`（自动化推进上限）是独立判断，不要求一致：
+`flow::triage` 启动 Issue Agent。用户通过 Issue 评论里的 Agentrix Task 链接继续澄清。等待答复期间保留当前正文和标签，需求确认后提交正文和推进标签。
+
+`flow::` 记录下一步。Issue 默认继承仓库的自动化策略。用户明确要求暂停时设置 `automation::off`，解除暂停时移除此标签。
 
 ```bash
-# 实现路径已确定的简单改动，直接进入 build：
+# 需求信息足以开始实现时，进入 build：
 node .issue-flow/cli.cjs issue apply --issue 123 \
-  --type type::feature --priority priority::p1 --flow flow::build --automation automation::build
-# 需要先规划；默认使用 Markdown Plan：
-node .issue-flow/cli.cjs issue apply --issue 123 \
-  --type type::feature --priority priority::p1 --flow flow::plan --automation automation::build
+  --type type::feature --priority priority::p1 --flow flow::build --size size::M \
+  --normalized-body-file <tmp-issue-body-file>
 
 # 为单个 issue 开启 Visual Plan：
 node .issue-flow/cli.cjs issue apply --issue 123 \
@@ -163,11 +163,4 @@ node .issue-flow/cli.cjs pr submit build \
 
 ```bash
 node .issue-flow/cli.cjs pr review --pr <num> --body-file <tmp-review-body-file> [--comments-file <tmp-inline-comments-json>] [--as-comment]
-```
-
-### 信息不足
-
-```bash
-node .issue-flow/cli.cjs issue apply --issue 123 --flow flow::clarify
-# 然后按照具体 agent runtime 的说明在指定的位置进行问题澄清
 ```

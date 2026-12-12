@@ -47,21 +47,16 @@ Issue 生命周期状态。
 
 ### automation::
 
-Issue 级别的自动化策略：**允许自动化推进到的上限**。与 `flow::` 正交——`flow::` 是当前这一步，`automation::` 是这个 issue 能自动跑多远。
+Issue 默认继承仓库的 `ISSUE_FLOW_AUTO_DEFAULT`。未配置时默认 `build`，自动执行 triage 和 build，提交后的 MR 等待审批。
 
 | Label | 语义 |
 |-------|------|
-| `automation::off` | 显式关闭该 issue 的 intake 默认补标与自动 triage/build |
-| `automation::build` | 自动推进到 build |
+| `automation::off` | 用户明确暂停 intake 和自动推进。移除标签后重新检查当前阶段。 |
+| `automation::build` | 旧 issue 保留的显式覆盖，允许自动推进到 build。 |
 
 自动化级别排序：`off` < `triage` < `build`
 
-有效级别 = issue 上的 `automation::` label；如果 issue 没有 `automation::` label，则使用 repo 默认级别。
-
-重要：issue 上的 `automation::` label 会覆盖 repo 默认级别。不确定时不标，沿用 repo 默认。只想沉淀讨论结果且暂不自动化时，标 `automation::off`。
-
-apply.cjs 和 create-issue.cjs 接受 `automation::off` 和 `automation::build`。
-`automation::triage` 不是合法 label 值。
+仓库可显式设置 `off` 或 `triage`。旧配置和标签中的 `plan` 按 `triage` 执行。
 
 ### optimization::
 

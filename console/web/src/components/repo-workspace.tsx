@@ -674,7 +674,7 @@ function variableDetail(variable: NonNullable<CheckRow["variable"]>) {
 function installFormFromDefaults(defaults?: RepoWorkspaceProps["defaults"]): InstallForm {
   return {
     automation: {
-      autoDefault: defaults?.automation?.autoDefault || String(variableDefaultValue("ISSUE_FLOW_AUTO_DEFAULT", "triage")),
+      autoDefault: defaults?.automation?.autoDefault === "plan" ? "triage" : defaults?.automation?.autoDefault || String(variableDefaultValue("ISSUE_FLOW_AUTO_DEFAULT", "build")),
       reviewEnabled: defaults?.automation?.reviewEnabled ?? Boolean(variableDefaultValue("ISSUE_FLOW_REVIEW_ENABLED", false)),
       agent: defaults?.automation?.agent || String(variableDefaultValue("AGENTRIX_ISSUE_FLOW_AGENT", "codex")),
       runnerId: defaults?.automation?.runnerId || defaults?.agentrix?.runnerId || "",

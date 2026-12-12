@@ -33,6 +33,8 @@ issue-flow-auto:
       when: on_success
     - if: '$GITLAB_BRIDGE_EVENT_NAME == "issues" && $GITLAB_BRIDGE_EVENT_ACTION == "labeled"'
       when: on_success
+    - if: '$GITLAB_BRIDGE_EVENT_NAME == "issues" && $GITLAB_BRIDGE_EVENT_ACTION == "unlabeled" && $GITLAB_BRIDGE_LABEL_NAME == "automation::off"'
+      when: on_success
     - if: '$GITLAB_EVENT_NAME == "issue"'
       when: on_success
     - when: never

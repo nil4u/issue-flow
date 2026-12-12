@@ -19,6 +19,7 @@ const STATUS_PREFIX = 'status::';
 const AUTOMATION_PREFIX = 'automation::';
 const ACTIVE_STATUS_LABEL = 'status::active';
 const AUTOMATION_OFF_LABEL = 'automation::off';
+const DEFAULT_AUTOMATION_LEVEL = 'build';
 const NON_RESUMABLE_STATUS_LABELS = new Set(['status::done', 'status::drop', 'status::suspend']);
 const SUPPORTED_FLOW_COMMANDS = new Map([
   ['flow::triage', 'triage'],
@@ -34,6 +35,7 @@ function normalizeAutomationLevel(value, name = 'automation level') {
   const level = normalized.startsWith(AUTOMATION_PREFIX)
     ? normalized.slice(AUTOMATION_PREFIX.length)
     : normalized;
+  if (level === 'plan') return 'triage';
   if (!AUTOMATION_LEVEL_RANK.has(level)) {
     throw new Error(`${name} must be one of: ${AUTOMATION_LEVELS.join(', ')}`);
   }
@@ -88,7 +90,7 @@ function findSingleLabel(labels, prefix) {
 
 function resolveRepoDefaultAutomationLevel(options = {}) {
   return normalizeAutomationLevel(
-    options.autoDefault || process.env.ISSUE_FLOW_AUTO_DEFAULT || 'off',
+    options.autoDefault || process.env.ISSUE_FLOW_AUTO_DEFAULT || DEFAULT_AUTOMATION_LEVEL,
     '--auto-default'
   );
 }
@@ -355,8 +357,20 @@ function eventAction(payload = {}) {
   return payload.action || payload.object_attributes && payload.object_attributes.action || '';
 }
 
+function isAutomationResumeEvent(payload = {}) {
+  const action = eventAction(payload);
+  const label = eventLabelName(payload);
+  if (action === 'unlabeled') return label === AUTOMATION_OFF_LABEL;
+  if (action !== 'update') return false;
+  const labels = payload.changes?.labels;
+  return Array.isArray(labels?.current) && normalizeLabels(labels.previous).includes(AUTOMATION_OFF_LABEL)
+    && !normalizeLabels(labels.current).includes(AUTOMATION_OFF_LABEL);
+}
+
 function shouldRunAutoForEvent(payload = {}) {
   const action = eventAction(payload);
+  if (isAutomationResumeEvent(payload)) return true;
+  if (action === 'unlabeled') return false;
   if (action !== 'labeled' && action !== 'update') {
     return true;
   }
@@ -387,7 +401,7 @@ function usage() {
     'Options:',
     '  --event <path>          Event JSON path',
     '  --issue-number <num>    Issue number (alternative to --event)',
-    '  --auto-default <level>  Repository default automation level: off, triage, build',
+    '  --auto-default <level>  Repository automation: off, triage, build (default).',
     '  --provider <name>       github or gitlab',
     '  --repo <owner/repo>     Repository override',
     '',
@@ -481,6 +495,7 @@ module.exports = {
   automationCanRunAction,
   extractMention,
   findSingleLabel,
+  isAutomationResumeEvent,
   maxAutomationLevel,
   normalizeAutomationLevel,
   normalizeLabelName,

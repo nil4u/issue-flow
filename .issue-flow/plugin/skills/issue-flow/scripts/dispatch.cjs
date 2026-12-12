@@ -3,8 +3,10 @@
 const { providers, resolveProvider } = require('./providers.cjs');
 const { loadEventPayload } = require('./events.cjs');
 const {
+  isAutomationResumeEvent,
   normalizeLabels,
   resolveAutomationDecision: resolveCoreAutomationDecision,
+  resolveRepoDefaultAutomationLevel,
   resolveResumeDecision,
   shouldRunAutoForEvent,
 } = require('./resolve.cjs');
@@ -14,6 +16,7 @@ const prMerged = require('./pr-merged.cjs');
 const pipelineFailed = require('./pipeline-failed.cjs');
 const { completeOptimizationForChildIssue } = require('./optimization-completion.cjs');
 const { resolveIssueTarget } = require('./milestones.cjs');
+const { computeIssueIntakeLabels } = require('./intake.cjs');
 
 const DEFAULT_RUNTIME = 'agentrix';
 const GITHUB_DEFAULT_SERVER_URL = 'https://github.com';
@@ -74,7 +77,7 @@ function usage() {
     '  --pr-number <num>       PR/MR number for manual review dispatch.',
     '  --log-file <path>       Failed job log file for pipeline-failed.',
     '  --instruction <text>    Manual instruction for the general command.',
-    '  --auto-default <level>  Repository default automation level: off, triage, or build.',
+    '  --auto-default <level>  Repository automation: off, triage, build (default).',
     '  --review-enabled <bool> Enable review when true or 1. Defaults to ISSUE_FLOW_REVIEW_ENABLED.',
     '  --config <path>         Runtime config path.',
     '  --prompts-dir <path>    Agentrix prompt override directory.',
@@ -443,10 +446,6 @@ function runtimeCanRunAction(runtime, action) {
   return Array.isArray(runtime.SUPPORTED_ACTIONS) && runtime.SUPPORTED_ACTIONS.includes(action);
 }
 
-function resolveRepoDefaultAutomationLevel(options = {}) {
-  return options.autoDefault || process.env.ISSUE_FLOW_AUTO_DEFAULT || 'off';
-}
-
 function resolveReviewEnabled(options = {}) {
   const raw = options.reviewEnabled !== undefined ? options.reviewEnabled : process.env.ISSUE_FLOW_REVIEW_ENABLED;
   const normalized = String(raw || '').trim().toLowerCase();
@@ -454,10 +453,7 @@ function resolveReviewEnabled(options = {}) {
 }
 
 function resolveAutomationDecision(issue, runtime, options = {}) {
-  const decision = resolveCoreAutomationDecision(issue, {
-    ...options,
-    autoDefault: resolveRepoDefaultAutomationLevel(options),
-  });
+  const decision = resolveCoreAutomationDecision(issue, options);
   if (decision.shouldRun && !runtimeCanRunAction(runtime, decision.action)) {
     return {
       ...decision,
@@ -862,6 +858,14 @@ async function runAuto(options = {}, provided = {}) {
 
   let issue = provided.issue || buildIssueContext(payload, options);
   issue = await fetchCurrentIssue(issue, options);
+  if (isAutomationResumeEvent(payload) && issue.state === 'open') {
+    const labels = computeIssueIntakeLabels(issue.labels);
+    if (labels.length && !options.dryRun) {
+      const provider = providers[issue.provider] || resolveProvider(options, payload);
+      await provider.applyLabels({ ...issue, issueNumber: issue.number }, labels, [], options);
+      issue = await fetchCurrentIssue(issue, options);
+    }
+  }
   const issueLabels = normalizeLabels(issue.labels);
   if (issueLabels.includes('status::done') || issueLabels.includes('status::drop')) {
     const terminalProvider = providers[issue.provider] || resolveProvider(options, payload);

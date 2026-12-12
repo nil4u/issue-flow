@@ -322,11 +322,12 @@ test('docs prompts use a dedicated no-plan build contract with executable conten
   const genericBuildPrompt = fs.readFileSync(path.join(promptsDir, 'build.prompt.md'), 'utf8');
   const docsBuildPrompt = fs.readFileSync(path.join(promptsDir, 'build-docs.prompt.md'), 'utf8');
 
-  assert.match(triagePrompt, /`type::docs` 固定走 build/);
-  assert.match(triagePrompt, /docs 只需明确文档目标和目标读者/);
-  assert.match(triagePrompt, /模版是最小结构，不是白名单/);
-  assert.match(triagePrompt, /原文的背景、约束、证据、复现、链接、日志和讨论结论都要保留/);
-  assert.match(triagePrompt, /融合进合适章节或新增章节/);
+  assert.match(triagePrompt, /用户只想了解现状时，.*issue comments create.*不要修改需求正文/);
+  assert.match(triagePrompt, /issue apply --issue .* --flow flow::clarify/);
+  assert.match(triagePrompt, /用户意图已经足够明确时，.*推进到 `flow::build`/);
+  assert.match(triagePrompt, /issue apply --issue .* --flow flow::build --normalized-body-file/);
+  assert.match(triagePrompt, /文档需求写明文档目标和目标读者/);
+  assert.match(triagePrompt, /保留原有背景、复现步骤、证据、日志、链接和讨论结论，必要时增补模板章节/);
   assert.match(docsTemplate, /^## 文档目标$/m);
   assert.match(docsTemplate, /^## 目标读者$/m);
   assert.doesNotMatch(docsTemplate, /^## (文档范围|事实来源|验收方式|非目标)$/m);
@@ -741,6 +742,13 @@ test('agentrix formats issue task metadata as a Markdown list', () => {
     comment,
     /\n\n- Action: `build`\n- Run: `task-build`\n- Trigger: automatic issue-flow\.\n- Agentrix task: `task-plan`$/
   );
+});
+
+test('issue agent task comment points users to its task for clarification', () => {
+  const detailUrl = 'https://agentrix.example/tasks/task-triage';
+  const comment = agentrix.buildTaskComment('triage', { status: 'queued', runId: 'task-triage', detailUrl });
+  assert.match(comment, /回答澄清问题，请在上面的 Agentrix Task 中继续/);
+  assert.equal(agentrix.extractIssueTaskFromTaskComment(comment).detailUrl, detailUrl);
 });
 
 test('agentrix task comments include the pipeline job link when provided', () => {

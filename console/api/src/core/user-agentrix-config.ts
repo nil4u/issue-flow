@@ -75,7 +75,7 @@ async function getUserAgentrixConfig({ store, userId, user, env = process.env })
     body: {
       config: {
         automation: saved && saved.automation || {
-          autoDefault: 'triage',
+          autoDefault: 'build',
           reviewEnabled: false,
           agent: 'codex',
           runnerId: '',

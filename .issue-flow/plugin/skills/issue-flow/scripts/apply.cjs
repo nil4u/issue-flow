@@ -291,8 +291,8 @@ async function main(argv = process.argv.slice(2)) {
 
   validateFlowSizeGate(currentLabels, desiredByKey, clearKeys, { issueNumber });
   await applyIssueMilestone(target, provider, repo, options, issue, desiredByKey);
-  await applyLabels(target, currentLabels, desiredByKey, clearKeys, options);
   await applyIssueBody(target, issue, desiredByKey, options);
+  await applyLabels(target, currentLabels, desiredByKey, clearKeys, options);
 }
 
 module.exports = {

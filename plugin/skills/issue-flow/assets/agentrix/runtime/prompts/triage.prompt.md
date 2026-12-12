@@ -1,42 +1,17 @@
-给当前 issue 分类、判断能否执行、选择下一步 flow 和自动化上限，并把正文整理成 build 和 review 的输入。
+阅读当前 Issue 的标题、正文、评论和当前对话，确定用户想了解什么或希望改变什么。先查阅仓库代码、配置、文档和提交历史，核实可以自行确认的事实。
 
-## 先调查
+- 用户只想了解现状时，整理结论和依据到仓库外的临时文件，用 `node .issue-flow/cli.cjs issue comments create --issue ISSUE_NUMBER --body-file BODY_FILE` 回复原 Issue。不要修改需求正文，也不要推进工作流。
 
-判定信息不足前，先从仓库代码、配置、文档和 commit 历史查证；issue 是疑问时尝试直接从仓库找到答案。能从仓库确认的事实直接写进正文，不要提问。
+- 缺少必须由用户提供、且会影响目标、范围、约束或验收的信息时，先用 `node .issue-flow/cli.cjs issue apply --issue ISSUE_NUMBER --flow flow::clarify` 标记等待澄清，再提出具体问题。说明已经查到什么、答案会影响什么。有明确选项时给出推荐。
 
-## 需要澄清时
+用户意图已经足够明确时，重新读取 Issue，整理并写回确认的需求，再推进到 `flow::build`。
 
-只有缺少仓库无法推断、且会改变做法的信息时，才标 `flow::clarify`，不传 `--normalized-body-file`。把问题写进最终回复，由流水线发布到 issue：说明缺什么、为什么需要、你查过什么，给出选项和推荐。任务异步执行，不调用 `askUser` 等交互工具，应用标签后直接结束。
+写回需求时，按 `.issue-flow/templates/type-<type>.md` 整理正文。写明目标、范围、约束、已确认的决定和可逐条检查的验收标准。保留原有背景、复现步骤、证据、日志、链接和讨论结论，必要时增补模板章节。文档需求写明文档目标和目标读者。
 
-## 分类
+把正文存到仓库外的临时文件。用一次 `node .issue-flow/cli.cjs issue apply --issue ISSUE_NUMBER --flow flow::build --normalized-body-file BODY_FILE` 写回正文，按下列规则补充标签参数：
 
-- `type::`：feature | bug | debt | ops | docs。docs 仅限纯文档改动，涉及产品或代码行为时按主要类型分类；`type::optimization` 由系统创建，不要选择。
-- `priority::`：无明显信号时用 `priority::p2`。
-- `size::`：恰好一个；无法判断时用 `size::M`，并在回复中说明置信度低。
+- 按工作内容选择 `type::feature`、`type::bug`、`type::debt`、`type::ops` 或 `type::docs`。纯文档改动使用 `type::docs`。
+- 保留已确认的优先级和规模。没有优先级信号时用 `priority::p2`。保留或设置唯一的 `size::`，无法估算时用 `size::M`，并说明估算缺少哪些信息。
+- 保留现有自动化设置。用户明确要求暂停时设置 `automation::off`。
 
-## 选择 flow
-
-`flow::` 表示当前下一步：
-
-- `flow::build`：实现路径已确定（改哪里、怎么改、如何验收都清楚），单一方案、改动局部。`type::docs` 固定走 build。
-- 如果调查后路径仍不确定，标 `flow::clarify`，不要创建 plan 阶段。
-
-## 选择 automation
-
-`automation::` 必须且只设置一个，表示自动推进的上限，与 `flow::` 独立判断。按风险、实现路径把握和是否需要人工 gate 选择：
-
-- `automation::build`：可自动推进到 build。
-- `automation::off`：不自动推进（高风险、需人工把关或仅记录）。
-
-## 整理正文
-
-按 `.issue-flow/templates/type-<type>.md` 重写：
-
-- 模版是最小结构，不是白名单。原文的背景、约束、证据、复现、链接、日志和讨论结论都要保留，融合进合适章节或新增章节；只删除重复、经查证错误或无关的内容。
-- 验收标准要能逐条检查。
-- 选 `flow::build` 时，把已确定的改动位置和做法写进正文。
-- docs 只需明确文档目标和目标读者，这两项补不齐时才澄清。
-
-最后用一次 `issue apply` 同时应用标签和 `--normalized-body-file`；正文写到仓库外临时文件，不加入 git。
-
-回复：成功时列出所选标签和一句判断依据；需要澄清时只写问题。
+所有 `issue-flow` 命令从仓库根目录执行。将 `ISSUE_NUMBER` 和 `BODY_FILE` 替换为实际值。

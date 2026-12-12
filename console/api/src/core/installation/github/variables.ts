@@ -9,6 +9,7 @@ import { installStep } from '../steps.js'
 
 function definitions(context) {
   const { installConfig, basePublicUrl, server } = context
+  const autoDefault = installConfig.automation?.autoDefault || 'build'
   return [
     { key: 'ISSUE_FLOW_BASE_URL', value: publicIssueFlowBaseUrl(basePublicUrl, context.env) },
     { key: 'AGENTRIX_BASE_URL', value: installConfig.agentrix?.baseUrl },
@@ -16,7 +17,7 @@ function definitions(context) {
     { key: 'AGENTRIX_RUNNER_ID', value: installConfig.agentrix?.runnerId },
     { key: 'AGENTRIX_GIT_SERVER_ID', value: server.agentrixGitServerId },
     { key: 'AGENTRIX_ISSUE_FLOW_AGENT', value: installConfig.automation?.agent || 'codex' },
-    { key: 'ISSUE_FLOW_AUTO_DEFAULT', value: installConfig.automation?.autoDefault || 'triage' },
+    { key: 'ISSUE_FLOW_AUTO_DEFAULT', value: autoDefault === 'plan' ? 'triage' : autoDefault },
     { key: 'ISSUE_FLOW_REVIEW_ENABLED', value: String(Boolean(installConfig.automation?.reviewEnabled)) },
     { key: 'ISSUE_FLOW_COMMENT_AUTHOR_BLACKLIST', required: false },
   ]

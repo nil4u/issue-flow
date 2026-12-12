@@ -116,11 +116,11 @@ export const gitlabInstallCheckConfig = {
           type: "variable",
           name: "ISSUE_FLOW_AUTO_DEFAULT",
           description: "Issue Flow 的默认自动处理策略。",
-          defaultValue: "triage",
+          defaultValue: "build",
           control: {
             path: "automation.autoDefault",
             type: "select",
-            options: ["off", "triage", "plan", "build"],
+            options: ["off", "triage", "build"],
           },
         },
         {

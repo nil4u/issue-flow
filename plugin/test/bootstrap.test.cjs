@@ -109,7 +109,8 @@ test('github bootstrap writes workflow and Agentrix config convention paths', ()
     assert.match(labelsWorkflow, /github\.repository/);
     assert.match(autoWorkflow, /- opened/);
     assert.match(autoWorkflow, /- labeled/);
-    assert.match(autoWorkflow, /github\.event\.action != 'labeled'/);
+    assert.match(autoWorkflow, /- unlabeled/);
+    assert.match(autoWorkflow, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'automation::off'/);
     assert.match(autoWorkflow, /startsWith\(github\.event\.label\.name, 'flow::'\)/);
     assert.match(autoWorkflow, /github\.event\.label\.name == 'automation::build'/);
     assert.match(autoWorkflow, /github\.event\.label\.name == 'status::active'/);
@@ -599,6 +600,7 @@ test('gitlab bootstrap writes include snippet and Agentrix config convention pat
     assert.doesNotMatch(gitlabWorkflow, /AGENTRIX_EVENT_NAME == "create"/);
     assert.doesNotMatch(gitlabWorkflow, /CI_COMMIT_BEFORE_SHA/);
     assert.match(gitlabWorkflow, /GITLAB_BRIDGE_LABELS_JSON =~ \/failure::ci\//);
+    assert.match(gitlabWorkflow, /GITLAB_BRIDGE_EVENT_ACTION == "unlabeled" && \$GITLAB_BRIDGE_LABEL_NAME == "automation::off"/);
     assert.match(gitlabWorkflow, /GITLAB_BRIDGE_ISSUE_TITLE =~ \/\^Fix CI failure:\//);
     assert.match(
       gitlabWorkflow,

@@ -50,7 +50,7 @@ function normalizeOauthScopes(value) {
 
 function normalizeAutomation(input = {}) {
   return {
-    autoDefault: input.autoDefault || "triage",
+    autoDefault: input.autoDefault || "build",
     reviewEnabled: Boolean(input.reviewEnabled),
     agent: input.agent || "codex",
     runnerId: input.runnerId || "",

@@ -5,6 +5,7 @@ on:
     types:
       - opened
       - labeled
+      - unlabeled
 
 permissions:
   contents: read
@@ -16,10 +17,13 @@ jobs:
       github.event.issue.pull_request == null &&
       github.event.issue.state == 'open' &&
       (
-        github.event.action != 'labeled' ||
-        startsWith(github.event.label.name, 'flow::') ||
-        github.event.label.name == 'automation::build' ||
-        github.event.label.name == 'status::active'
+        github.event.action == 'opened' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'automation::off') ||
+        (github.event.action == 'labeled' && (
+          startsWith(github.event.label.name, 'flow::') ||
+          github.event.label.name == 'automation::build' ||
+          github.event.label.name == 'status::active'
+        ))
       )
     concurrency:
       group: issue-flow-${{ github.event.issue.number }}
@@ -43,6 +47,7 @@ jobs:
           node-version: '20'
 
       - name: Ensure intake labels
+        if: github.event.action != 'unlabeled'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node .issue-flow/plugin/skills/issue-flow/scripts/intake.cjs --issue-number "${{ github.event.issue.number }}"

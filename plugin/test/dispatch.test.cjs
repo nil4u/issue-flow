@@ -22,6 +22,7 @@ const {
 const agentrix = require('../skills/issue-flow/scripts/runtimes/agentrix.cjs');
 const pipelineFailed = require('../skills/issue-flow/scripts/pipeline-failed.cjs');
 const { providers } = require('../skills/issue-flow/scripts/providers.cjs');
+const { buildGitlabBridgePayload } = require('../skills/issue-flow/scripts/events.cjs');
 const { buildVisualArtifactPublishedComment } = require('../skills/issue-flow/scripts/submit.cjs');
 
 function withEnv(values, callback) {
@@ -863,6 +864,39 @@ test('dispatch auto skips legacy Plan events', async () => {
 
   assert.equal(result.action, 'skipped');
   assert.equal(result.reason, 'unsupported_flow');
+});
+
+test('dispatch intakes an unpaused GitLab issue and starts triage only once on repeated events', async (t) => {
+  let labels = [];
+  const comments = [];
+  t.mock.method(providers.gitlab, 'hasToken', () => true);
+  t.mock.method(providers.gitlab, 'fetchCurrentIssue', async (issue) => ({ ...issue, labels }));
+  const applyLabels = t.mock.method(providers.gitlab, 'applyLabels', async (_issue, added) => {
+    labels = [...labels, ...added];
+  });
+  t.mock.method(providers.gitlab, 'listIssueComments', async () => comments);
+  t.mock.method(providers.gitlab, 'createIssueComment', async (_issue, body) => {
+    const comment = { id: 1, body };
+    comments.push(comment);
+    return comment;
+  });
+  t.mock.method(providers.gitlab, 'updateIssueComment', async (_issue, _id, body) => { comments[0].body = body; });
+  t.mock.method(providers.gitlab, 'addIssueReaction', async () => {});
+  const start = t.mock.method(agentrix, 'run', () => ({ status: 'queued', runId: 'task-triage' }));
+  const payload = buildGitlabBridgePayload({
+    GITLAB_BRIDGE_EVENT_NAME: 'issues',
+    GITLAB_BRIDGE_EVENT_ACTION: 'unlabeled',
+    GITLAB_BRIDGE_LABEL_NAME: 'automation::off',
+    GITLAB_BRIDGE_ISSUE_NUMBER: '42',
+    CI_PROJECT_PATH: 'example/platform',
+  });
+
+  const options = { provider: 'gitlab', autoDefault: 'build', config: '/nonexistent-issue-flow-test-config.json' };
+  assert.equal((await runAuto(options, { payload })).action, 'triage');
+  assert.equal((await runAuto(options, { payload })).reason, 'duplicate_task');
+  assert.deepEqual(labels, ['status::active', 'flow::triage']);
+  assert.equal(applyLabels.mock.callCount(), 1);
+  assert.equal(start.mock.callCount(), 1);
 });
 
 test('dispatch auto blocks conflicting size labels before runtime starts', async () => {

@@ -9,11 +9,9 @@ Issue Created
 [intake] → status::active + flow::triage
     │
     ▼
-flow::triage ──(triage agent)──┬── flow::clarify
-                               ├── flow::plan
-                               ├── flow::build（简单且无需方案审批）
-                               ├── status::suspend / status::drop
-                               └── status::done
+flow::triage ──(Issue Agent)──┬── 咨询 → 在 Issue 评论中答复
+                             ├── 需要澄清 → 在原 Task 续聊
+                             └── 确认需求 → 更新 Issue 正文 → flow::build
     │
     ▼
 flow::plan ──(plan agent)──┬── 默认（无 Visual Plan opt-in）
@@ -51,7 +49,7 @@ flow::build ──(build agent)── build PR/MR → flow::approve
 merge build PR/MR → status::done + clear flow
 ```
 
-`type::docs` 复用现有生命周期，但不经过 Plan：`flow::triage -> flow::build -> flow::approve`，Build PR/MR 合并后进入 `status::done`。纯文档新增、修订、迁移和信息架构调整都走这条路径；不新增 flow、审批模型或提交入口。
+Issue 评论链接到原 Agentrix Task。Task 等待用户答复时，Issue 保留现有正文和标签。确认需求后，`issue apply` 先写入正文，再设置 `flow::build`。
 
 所有 Plan 产物使用 Issue Flow Engine 审阅地址：
 
@@ -91,9 +89,9 @@ Visual Plan Approve 后，Runtime 只向 Build Agent 提供已合并到默认分
 
 ## 路由决策
 
-`resolve.cjs` 仍提供无副作用的 auto/resume 决策。可自动执行的 flow 为 `triage`、`plan`、`build`；`clarify` 和 `approve` 是人工 gate。进入 `flow::plan` 或 `flow::build` 前，issue 必须有且仅有一个 `size::` label。
+`resolve.cjs` 提供无副作用的 auto/resume 决策。可自动执行的 flow 为 `triage` 和 `build`。进入 `flow::build` 前，Issue 必须有且仅有一个 `size::` 标签。Build PR/MR 提交后由 `flow::approve` 标记待审批。
 
-有效自动化级别优先使用 issue 上的 `automation::` label；未设置时使用 `ISSUE_FLOW_AUTO_DEFAULT`。`automation::off` 禁止自动 intake 和自动推进。
+Issue 默认继承仓库的 `ISSUE_FLOW_AUTO_DEFAULT`。仓库缺省值为 `build`，自动执行 triage 和 build，提交后的 PR/MR 等待审批。用户可设置 `automation::off` 暂停自动 intake 和推进。移除此标签会重新检查当前阶段。已有的 `automation::build` 继续覆盖仓库策略。
 
 ## Plan 模式开关
 

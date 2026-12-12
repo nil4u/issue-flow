@@ -168,7 +168,7 @@ Set these repository variables/secrets as needed:
 - `AGENTRIX_API_KEY` - Agentrix API key, as a secret
 - `AGENTRIX_RUNNER_ID` - optional runner id
 - `AGENTRIX_ISSUE_FLOW_AGENT` - optional agent name, defaults to `codex`
-- `ISSUE_FLOW_AUTO_DEFAULT` - optional automation default: `off`, `triage`, `plan`, or `build`
+- `ISSUE_FLOW_AUTO_DEFAULT` - repository automation policy: `off`, `triage`, or `build` (default). Issues inherit this policy unless they carry an explicit automation label.
 - `ISSUE_FLOW_REVIEW_ENABLED` - optional automatic PR/MR reviewer switch, defaults to off; set to `true` or `1` to run automatic review
 - `ISSUE_FLOW_COMMENT_AUTHOR_BLACKLIST` - optional comma-separated account names whose issue/PR/MR comments are ignored by `dispatch comment` and `dispatch review-comment`; empty means no filtering (see `plugin/docs/features.md`)
 
@@ -381,7 +381,7 @@ Set these CI variables as needed:
 - `AGENTRIX_API_KEY` - Agentrix API key, as a masked variable
 - `AGENTRIX_RUNNER_ID` - optional runner id
 - `AGENTRIX_ISSUE_FLOW_AGENT` - optional agent name, defaults to `codex`
-- `ISSUE_FLOW_AUTO_DEFAULT` - optional automation default: `off`, `triage`, `plan`, or `build`
+- `ISSUE_FLOW_AUTO_DEFAULT` - repository automation policy: `off`, `triage`, or `build` (default). Remove `automation::off` from an issue to recheck the current flow.
 - `ISSUE_FLOW_REVIEW_ENABLED` - optional automatic PR/MR reviewer switch, defaults to off; set to `true` or `1` to run automatic review
 - `ISSUE_FLOW_COMMENT_AUTHOR_BLACKLIST` - optional comma-separated account names whose issue/PR/MR comments are ignored by `dispatch comment` and `dispatch review-comment`; empty means no filtering (see `plugin/docs/features.md`)
 

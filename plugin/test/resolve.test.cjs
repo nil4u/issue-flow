@@ -31,8 +31,27 @@ test('mention extraction handles mention without instruction', () => {
 
 test('automation levels normalize labels and choose the highest enabled level', () => {
   assert.equal(normalizeAutomationLevel('automation::BUILD'), 'build');
-  assert.throws(() => normalizeAutomationLevel('automation::plan'), /off, triage, build/);
+  assert.equal(normalizeAutomationLevel('automation::plan'), 'triage');
   assert.equal(maxAutomationLevel('triage', 'automation::build'), 'build');
+});
+
+test('unconfigured automation runs triage and build without issue overrides', (t) => {
+  const previous = process.env.ISSUE_FLOW_AUTO_DEFAULT;
+  delete process.env.ISSUE_FLOW_AUTO_DEFAULT;
+  t.after(() => {
+    if (previous !== undefined) process.env.ISSUE_FLOW_AUTO_DEFAULT = previous;
+  });
+
+  for (const action of ['triage', 'build']) {
+    const issue = { state: 'open', labels: ['status::active', `flow::${action}`, 'size::S'] };
+    const decision = resolveAutomationDecision(issue);
+    assert.equal(decision.shouldRun, true);
+    assert.equal(decision.action, action);
+    assert.equal(decision.effectiveLevel, 'build');
+    assert.equal(resolveAutomationDecision(issue, { autoDefault: 'off' }).shouldRun, false);
+    assert.equal(resolveAutomationDecision(issue, { autoDefault: 'triage' }).shouldRun, action === 'triage');
+    assert.equal(resolveAutomationDecision({ ...issue, labels: [...issue.labels, 'automation::off'] }).shouldRun, false);
+  }
 });
 
 test('automation decision uses issue automation label when present', () => {
@@ -312,4 +331,6 @@ test('auto labeled event gate only admits routing labels', () => {
   assert.equal(shouldRunAutoForEvent({ action: 'labeled', label: { name: 'type::feature' } }), false);
   assert.equal(shouldRunAutoForEvent({ action: 'labeled', label: { name: 'priority::p2' } }), false);
   assert.equal(shouldRunAutoForEvent({ action: 'labeled', label: { name: 'size::M' } }), false);
+  assert.equal(shouldRunAutoForEvent({ action: 'unlabeled', label: { name: 'automation::off' } }), true);
+  assert.equal(shouldRunAutoForEvent({ action: 'unlabeled', label: { name: 'size::M' } }), false);
 });

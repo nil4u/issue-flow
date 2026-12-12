@@ -7,10 +7,11 @@ import { resolveGitlabProjectAccess, gitlabInstallContext } from './context.js'
 import { installStep } from '../steps.js'
 
 const ISSUE_FLOW_GITLAB_TOKEN_KEY = 'ISSUE_FLOW_GITLAB_TOKEN'
-const ISSUE_FLOW_AUTO_DEFAULT_VALUES = new Set(['off', 'triage', 'plan', 'build'])
+const ISSUE_FLOW_AUTO_DEFAULT_VALUES = new Set(['off', 'triage', 'build'])
 
 function automationDefaultValue(value) {
   const normalized = String(value || '').trim()
+  if (!normalized) return 'build'
   return ISSUE_FLOW_AUTO_DEFAULT_VALUES.has(normalized) ? normalized : 'triage'
 }
 

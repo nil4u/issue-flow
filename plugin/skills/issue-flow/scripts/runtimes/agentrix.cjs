@@ -965,6 +965,9 @@ function buildTaskComment(action, result, data = {}) {
     }
   } else if (result.detailUrl) {
     lines.push(`Agentrix task queued: [open task](${result.detailUrl}).`);
+    if (displayedAction === 'triage') {
+      lines.push('', '如需查看进展或回答澄清问题，请在上面的 Agentrix Task 中继续。');
+    }
   } else {
     lines.push('Agentrix task queued.');
   }

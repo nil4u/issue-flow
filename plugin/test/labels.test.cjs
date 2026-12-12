@@ -3,12 +3,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { providers } = require('../skills/issue-flow/scripts/providers.cjs');
 
 const {
   applyIssueMilestone,
   collectClearKeys,
   collectDesiredLabels,
   computeLabelChanges,
+  main: applyIssue,
   shouldSkipIssueBodyUpdate,
   validateFlowSizeGate,
 } = require('../skills/issue-flow/scripts/apply.cjs');
@@ -251,6 +253,30 @@ test('managed label changes replace only the selected size prefix', () => {
 test('clarify flow never updates issue body', () => {
   assert.equal(shouldSkipIssueBodyUpdate({ flow: 'flow::clarify' }), true);
   assert.equal(shouldSkipIssueBodyUpdate({ flow: 'flow::build' }), false);
+});
+
+test('issue apply publishes the Build labels only after saving the confirmed issue body', async (t) => {
+  const updates = [];
+  const provider = providers.github;
+  t.mock.method(provider, 'getIssueForApply', async () => ({ labels: ['flow::triage', 'size::S'] }));
+  const writeBody = t.mock.method(provider, 'updateIssueBody', async (_target, body) => {
+    updates.push(body);
+  });
+  const writeLabels = t.mock.method(provider, 'applyLabels', async (_target, added) => {
+    updates.push(...added);
+  });
+  const args = [
+    '--provider', 'github', '--repo', 'example/project', '--issue', '42',
+    '--flow', 'flow::build', '--normalized-body', 'Confirmed requirements',
+    '--config', '/nonexistent-issue-flow-test-config.json',
+  ];
+
+  writeBody.mock.mockImplementationOnce(async () => { throw new Error('Body write failed'); });
+  await assert.rejects(applyIssue(args), /Body write failed/);
+  assert.equal(writeLabels.mock.callCount(), 0);
+
+  await applyIssue(args);
+  assert.deepEqual(updates, ['Confirmed requirements', 'flow::build']);
 });
 
 test('build flow requires exactly one size label in final apply labels', () => {

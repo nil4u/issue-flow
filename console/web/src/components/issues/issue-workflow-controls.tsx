@@ -26,9 +26,11 @@ const FLOW_OPTIONS: Option[] = [
 ]
 const AUTOMATION_OPTIONS: Option[] = [
   { value: "__default__", label: "跟随仓库默认" },
-  { value: "automation::off", label: "Off" },
-  { value: "automation::plan", label: "Plan", detail: "自动推进至 Plan" },
-  { value: "automation::build", label: "Build", detail: "自动推进至 Build" },
+  { value: "automation::off", label: "暂停自动推进" },
+]
+const LEGACY_AUTOMATION_OPTIONS: Option[] = [
+  { value: "automation::plan", label: "仅自动 Triage" },
+  { value: "automation::build", label: "自动推进至 Build" },
 ]
 const OPTIMIZATION_OPTIONS: Option[] = [
   { value: "__none__", label: "未设置" },
@@ -57,7 +59,8 @@ export function IssueWorkflowControls({ labels, canEdit, busyGroup, headerAction
   const statusLabels = valuesFor(names, "status::")
   const status = statusLabels.length === 1 ? statusLabels[0] : ""
   const flow = singleValue(names, "flow::")
-  const automation = singleValue(names, "automation::")
+  const automation = names.includes("automation::off") ? "automation::off" : singleValue(names, "automation::")
+  const automationOptions = AUTOMATION_OPTIONS.concat(LEGACY_AUTOMATION_OPTIONS.filter((option) => option.value === automation))
   const size = singleValue(names, "size::")
   const optimization = singleValue(names, "optimization::")
   const visualPlan = names.includes("feature:visual-plan:on")
@@ -79,7 +82,7 @@ export function IssueWorkflowControls({ labels, canEdit, busyGroup, headerAction
       <header><strong>Labels</strong>{headerAction}</header>
       <StatusControl status={status} invalid={statusLabels.length > 1} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "status"} onChange={(value) => void onChange({ status: value })} onConfirm={confirmStatus} />
       <ControlMenu title="Flow" icon={GitBranch} value={flow} options={FLOW_OPTIONS} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "flow"} onChange={selectFlow} />
-      <ControlMenu title="Automation" icon={Bot} value={automation || "__default__"} options={AUTOMATION_OPTIONS} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "automation"} onChange={(value) => void onChange({ automation: value === "__default__" ? null : value })} />
+      <ControlMenu title="Automation" icon={Bot} value={automation || "__default__"} options={automationOptions} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "automation"} onChange={(value) => void onChange({ automation: value === "__default__" ? null : value })} />
       <ControlMenu title="Optimization" icon={Sparkles} value={optimization || "__none__"} options={OPTIMIZATION_OPTIONS} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "optimization"} onChange={(value) => void onChange({ optimization: value === "__none__" ? null : value })} />
       <ControlMenu title="Type" icon={Boxes} value={singleValue(names, "type::")} options={TYPE_OPTIONS} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "type"} onChange={(value) => void onChange({ type: value })} />
       <ControlMenu title="Priority" icon={Gauge} value={singleValue(names, "priority::")} options={PRIORITY_OPTIONS} disabled={!canEdit || Boolean(busyGroup)} busy={busyGroup === "priority"} onChange={(value) => void onChange({ priority: value })} />
